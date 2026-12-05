@@ -1,0 +1,574 @@
+/* Case Forge: recruiter-facing evidence and decision notes. */
+.cf-evidence,
+.cf-review {
+  min-width: 0;
+}
+.cf-notice {
+  background: #efecff;
+  border: 1px solid #d8d0ee;
+  padding: 18px 20px;
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+.cf-notice strong {
+  color: #604fcd;
+  font-size: 14px;
+}
+.cf-notice p {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #625e78;
+}
+.cf-eyebrow {
+  color: #604fcd;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 11px !important;
+  font-weight: 650;
+  margin-bottom: 7px;
+}
+.cf-brief {
+  padding-bottom: 24px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid #e7e5ef;
+}
+.cf-brief h3 {
+  font-size: 24px;
+  line-height: 1.35;
+}
+.cf-brief dl {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+.cf-brief dt {
+  color: #130b43;
+  font-size: 13px;
+  font-weight: 650;
+  margin-bottom: 4px;
+}
+.cf-brief dd {
+  color: #625e78;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.cf-trace {
+  display: grid;
+  list-style: none;
+  padding: 0;
+  gap: 16px;
+  margin: 22px 0;
+}
+.cf-step {
+  border: 1px solid #e7e5ef;
+  border-radius: 12px;
+  padding: 20px;
+  background: #fff;
+}
+.cf-step-selected {
+  border-color: #604fcd;
+  background: #fcfbff;
+}
+.cf-step-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.cf-step-number {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #efecff;
+  color: #604fcd;
+  font-size: 13px;
+  font-weight: 650;
+}
+.cf-step-heading h4 {
+  font-size: 18px;
+  line-height: 1.4;
+  letter-spacing: -0.3px;
+}
+.cf-step p {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.cf-step blockquote {
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: #f6f7fc;
+  border-left: 3px solid #c4baec;
+  border-radius: 0 8px 8px 0;
+  color: #625e78;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.cf-step blockquote span {
+  display: block;
+  font-size: 11px;
+  color: #777387;
+  margin-bottom: 6px;
+}
+.cf-reference {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 16px;
+  font-size: 13px;
+  color: #604fcd;
+  cursor: pointer;
+}
+.cf-reference input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: #604fcd;
+}
+.cf-review {
+  padding-bottom: 28px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid #e7e5ef;
+}
+.cf-review h3 {
+  font-size: 24px;
+  line-height: 1.35;
+}
+.cf-selected {
+  padding: 16px 18px;
+  margin-block: 20px;
+  border-radius: 10px;
+  background: #f6f7fc;
+  color: #625e78;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.cf-selected strong {
+  font-weight: 650;
+  color: #130b43;
+}
+.cf-selected ul {
+  list-style: disc;
+  padding-left: 18px;
+  margin-top: 8px;
+}
+.cf-selected p {
+  margin-top: 8px;
+}
+.cf-field {
+  display: block;
+  margin-block: 20px;
+}
+.cf-field > span {
+  display: block;
+  font-size: 14px;
+  font-weight: 650;
+  color: #130b43;
+}
+.cf-field > small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #777387;
+  margin-top: 6px;
+}
+.cf-field textarea {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.cf-review > .record-caption:last-child {
+  margin-top: 14px;
+}
+.recruiting-record:has(.cf-review) .record-tabs {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+@media (max-width: 600px) {
+  .cf-step {
+    padding: 16px;
+  }
+  .cf-brief h3,
+  .cf-review h3 {
+    font-size: 22px;
+  }
+  .cf-step-heading h4 {
+    font-size: 17px;
+  }
+  .cf-notice {
+    padding: 16px;
+  }
+  .cf-review button {
+    white-space: normal;
+    height: auto;
+    text-align: left;
+  }
+  .recruiting-record:has(.cf-review) .record-tab {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+}
+
+/* Contribution overview, not a competency assessment. */
+.cm-project-heading {
+  margin-bottom: 22px;
+}
+.cm-project-heading h3 {
+  font-size: 26px;
+  line-height: 1.3;
+  margin-bottom: 12px;
+}
+.cm-project-heading > p:last-child {
+  color: #625e78;
+  font-size: 14px;
+}
+.cm-point {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #e7e5ef;
+  border-radius: 12px;
+  background: white;
+}
+.cm-point-selected {
+  border-color: #604fcd;
+  background: #fcfbff;
+}
+.cm-point-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.cm-point-meta .cf-eyebrow {
+  margin: 0;
+}
+.cm-ownership {
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: 11px;
+  color: #625e78;
+  background: #f6f7fc;
+}
+.cm-ownership-own {
+  color: #604fcd;
+  background: #efecff;
+}
+.cm-ownership-shared {
+  border: 1px solid #d8d0ee;
+  background: #fcfbff;
+}
+.cm-ownership-unknown {
+  color: #725416;
+  background: #fff4d9;
+}
+.cm-point h4,
+.cm-limits h4 {
+  font-size: 17px;
+  line-height: 1.4;
+  margin-bottom: 10px;
+  letter-spacing: -0.3px;
+}
+.cm-point p,
+.cm-limits p {
+  font-size: 14px;
+  line-height: 1.75;
+  color: #625e78;
+}
+.cm-point details {
+  margin-top: 16px;
+  font-size: 13px;
+  color: #625e78;
+}
+.cm-point summary,
+.cf-archive summary {
+  cursor: pointer;
+  color: #604fcd;
+  line-height: 1.6;
+  padding-block: 8px;
+}
+.cm-point details p {
+  margin-top: 8px;
+}
+.cm-point-actions {
+  margin-top: 18px;
+  border-top: 1px solid #e7e5ef;
+  padding-top: 4px;
+}
+.cm-point-actions .cf-reference {
+  color: #625e78;
+  font-size: 12px;
+  margin: 6px 0 12px;
+}
+.cm-point-actions button {
+  white-space: normal;
+  height: auto;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: left;
+}
+.cm-limits {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px dashed #d2ccdf;
+  border-radius: 10px;
+}
+.cm-limits p + p {
+  margin-top: 8px;
+  font-size: 12px;
+}
+.cf-archive {
+  border-bottom: 1px solid #e7e5ef;
+  padding-bottom: 16px;
+  margin-bottom: 24px;
+  font-size: 13px;
+  color: #777387;
+}
+.cf-archive p {
+  margin-block: 10px;
+  white-space: pre-wrap;
+}
+@media (max-width: 600px) {
+  .cm-point {
+    padding: 16px;
+  }
+  .cm-point-meta {
+    align-items: flex-start;
+  }
+  .cm-project-heading h3 {
+    font-size: 23px;
+  }
+}
+
+.application-progress {
+  --application-step-size: 26px;
+  border: 1px solid #e7e5ef;
+  border-radius: 12px;
+  background: white;
+  padding: 14px 18px;
+  margin: 0 0 20px;
+  min-width: 0;
+}
+.application-progress-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin-bottom: 14px;
+}
+.application-progress-heading h2 {
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+.application-progress-heading p {
+  font-size: 13px;
+  color: #604fcd;
+  font-weight: 600;
+}
+.application-progress ol {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  list-style: none;
+  padding: 0;
+  gap: 0;
+}
+.application-progress li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  min-width: 0;
+  padding-inline: 5px;
+}
+.application-progress li:after {
+  content: "";
+  position: absolute;
+  top: calc(var(--application-step-size) / 2 - 1px);
+  height: 2px;
+  left: calc(50% + var(--application-step-size) / 2);
+  right: calc(-50% + var(--application-step-size) / 2);
+  background: #e7e5ef;
+}
+.application-progress li:last-child:after {
+  display: none;
+}
+.application-progress li:has(+ li[data-state="complete"]):after,
+.application-progress li:has(+ li[data-state="current"]):after,
+.application-progress li:has(+ li[data-state="stopped"]):after {
+  background: #b4a8eb;
+}
+.application-progress-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--application-step-size);
+  height: var(--application-step-size);
+  flex-shrink: 0;
+  background: #f6f7fc;
+  border: 1px solid #e7e5ef;
+  border-radius: 50%;
+  color: #777387;
+  font-size: 12px;
+  font-weight: 650;
+}
+.application-progress-mark svg {
+  width: 14px;
+  height: 14px;
+}
+.application-progress-label {
+  font-size: 12px;
+  color: #777387;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.application-progress-label small {
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+  margin-top: 3px;
+}
+.application-progress li[data-state="complete"] .application-progress-mark {
+  background: #efecff;
+  border-color: #d8d0ee;
+  color: #604fcd;
+}
+.application-progress li[data-state="current"] .application-progress-mark {
+  background: #604fcd;
+  color: white;
+  border-color: #604fcd;
+  box-shadow: 0 0 0 3px #efecff;
+}
+.application-progress li[data-state="current"] .application-progress-label {
+  color: #604fcd;
+  font-weight: 650;
+}
+.application-progress li[data-state="complete"] .application-progress-label {
+  color: #625e78;
+}
+.application-progress li[data-state="stopped"] .application-progress-mark {
+  background: #fff4d9;
+  color: #725416;
+  border-color: #e5d6b3;
+}
+.application-progress li[data-state="stopped"] .application-progress-label {
+  color: #725416;
+}
+.application-progress-stop {
+  margin: -4px 0 14px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #625e78;
+}
+@media (max-width: 650px) {
+  .application-progress {
+    padding: 14px 16px;
+  }
+  .application-progress ol {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .application-progress li {
+    flex-direction: row;
+    text-align: left;
+    padding: 0 0 12px;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .application-progress li:last-child {
+    padding-bottom: 0;
+  }
+  .application-progress li:after {
+    top: var(--application-step-size);
+    bottom: 0;
+    left: calc(var(--application-step-size) / 2 - 1px);
+    right: auto;
+    width: 2px;
+    height: auto;
+  }
+  .application-progress-label {
+    font-size: 13px;
+  }
+  .application-progress-label small {
+    font-size: 11px;
+    margin-top: 1px;
+  }
+}
+
+.application-list-stage {
+  font-size: 13px;
+  color: #777387;
+}
+.application-list-stage > span:first-child {
+  color: #604fcd;
+  font-weight: 600;
+}
+
+.project-contribution-context {
+  margin-bottom: 28px;
+}
+.project-contribution-context .cm-point-actions {
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 0;
+}
+.project-contribution-sections {
+  display: grid;
+  gap: 30px;
+}
+.project-contribution-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.project-contribution-heading > span {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #efecff;
+  color: #604fcd;
+  font-size: 13px;
+  font-weight: 650;
+}
+.project-contribution-heading h3 {
+  font-size: 21px;
+  line-height: 1.4;
+  margin: 0 0 6px;
+}
+.project-contribution-heading p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #777387;
+}
+.project-contribution-points {
+  display: grid;
+  gap: 12px;
+}
+.project-contribution-points .cm-ownership {
+  display: inline-block;
+  margin-bottom: 12px;
+}
+.project-contribution-detail {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e7e5ef;
+}
+@media (max-width: 600px) {
+  .project-contribution-heading h3 {
+    font-size: 19px;
+  }
+}

@@ -1,4 +1,13 @@
 import { z } from "zod";
+import {
+  candidateProjectSchema,
+  projectDraftSchema,
+  type ProjectDraft,
+  type CandidateProject,
+} from "./candidate-project";
+import { contributionIds, projectContributionPoints } from "./contribution-map-data";
+import { evidenceIds, hasDecisionSimulation, simulationSteps } from "./decision-simulation";
+import { currentRecruitmentHistory } from "./recruitment-history";
 import marketplace from "./data/marketplace.json" with { type: "json" };
 import people from "./data/people.json" with { type: "json" };
 import type { JobWithCompany } from "@/features/jobs/types";
@@ -90,21 +99,77 @@ export const stageLabels: Record<Stage, string> = {
   interview_invited: "Zaproszenie na rozmowę",
   first_conversation_held: "Pierwsza rozmowa odbyta",
   continued: "Kolejny etap",
-  rejected: "Proces zakończony",
+  rejected: "Odrzucenie",
   withdrawn: "Wycofana",
-  hired: "Zatrudnienie",
+  hired: "Przyjęcie do pracy",
 };
 export const nextStages: Record<Stage, Stage[]> = {
   submitted: ["reviewed", "rejected"],
   reviewed: ["interview_invited", "rejected"],
   interview_invited: ["first_conversation_held", "rejected"],
-  first_conversation_held: ["continued", "rejected"],
+  first_conversation_held: ["continued", "hired", "rejected"],
   continued: ["hired", "rejected"],
   rejected: [],
   withdrawn: [],
   hired: [],
 };
+export function decisionRevisionTargets(application: {
+  stage: Stage;
+  events: { stage: Stage }[];
+}): Stage[] {
+  if (application.stage !== "hired" && application.stage !== "rejected") return [];
+  const history = currentRecruitmentHistory(application.events);
+  const interviewed = history.some((event) => event.stage === "first_conversation_held");
+  return [
+    "submitted",
+    "reviewed",
+    "interview_invited",
+    ...(interviewed
+      ? ["first_conversation_held" as const, "continued" as const, "hired" as const]
+      : []),
+    "rejected",
+  ].filter((stage) => stage !== application.stage) as Stage[];
+}
+export const recruiterReviewSchema = z.object({
+  references: z
+    .array(z.enum(evidenceIds))
+    .min(1)
+    .max(5)
+    .refine((items) => new Set(items).size === items.length),
+  observations: z.string().trim().min(10).max(2500),
+  questions: z.string().trim().min(10).max(2500),
+});
+export type RecruiterReview = z.infer<typeof recruiterReviewSchema>;
+export const contributionReviewSchema = z.object({
+  references: z
+    .array(z.enum(contributionIds))
+    .min(1)
+    .max(5)
+    .refine((items) => new Set(items).size === items.length),
+  observations: z.string().trim().min(10).max(2500),
+  questions: z.string().trim().min(10).max(2500),
+});
+export type ContributionReview = z.infer<typeof contributionReviewSchema>;
+export const interviewFeedbackSchema = z.string().trim().max(2500);
+export const candidateFeedbackSchema = z.string().trim().min(1).max(2500);
+const candidateUpdateSchema = z.object({
+  id,
+  stage: z.enum(stages),
+  at: z.iso.datetime(),
+  kind: z.enum(["stage", "feedback"]),
+  feedback: candidateFeedbackSchema.optional(),
+  readAt: z.iso.datetime().optional(),
+});
 const applicationSchema = z.object({
+  candidateUpdates: z
+    .array(candidateUpdateSchema)
+    .max(500)
+    .refine((items) => new Set(items.map((item) => item.id)).size === items.length)
+    .optional(),
+  interviewFeedback: interviewFeedbackSchema.optional(),
+  project: candidateProjectSchema.optional(),
+  contributionReview: contributionReviewSchema.optional(),
+  recruiterReview: recruiterReviewSchema.optional(),
   id,
   candidateId: id,
   jobId: id,
@@ -119,11 +184,20 @@ const applicationSchema = z.object({
   summary: text,
   stage: z.enum(stages),
   events: z
-    .array(z.object({ stage: z.enum(stages), at: z.iso.datetime(), note: text }))
+    .array(
+      z.object({
+        stage: z.enum(stages),
+        at: z.iso.datetime(),
+        note: text,
+        kind: z.enum(["restart", "revision"]).optional(),
+      }),
+    )
     .min(1)
-    .max(30),
+    .max(200),
 });
 const draftSchema = z.object({
+  project: projectDraftSchema.optional(),
+  projectStep: z.number().int().min(0).max(3).optional(),
   candidateId: id,
   jobId: id,
   notes: text,
@@ -162,6 +236,11 @@ export const stateSchema = z
     for (const j of s.jobs) if (!companyIds.has(j.companyId)) problem("Unknown job company");
     const keys = new Set<string>();
     for (const a of s.applications) {
+      if (
+        (a.recruiterReview && !hasDecisionSimulation(a)) ||
+        (a.contributionReview && !a.project && !hasDecisionSimulation(a))
+      )
+        problem("Review requires the example simulation record");
       const key = `${a.candidateId}:${a.jobId}`;
       if (
         !candidates.has(a.candidateId) ||
@@ -175,10 +254,25 @@ export const stateSchema = z
       for (let i = 1; i < a.events.length; i++) {
         const before = a.events[i - 1];
         const after = a.events[i];
+        const correction =
+          after.kind === "restart"
+            ? after.stage === "submitted" &&
+              before.stage !== "withdrawn" &&
+              after.note.trim().length > 0
+            : after.kind === "revision"
+              ? decisionRevisionTargets({
+                  stage: before.stage,
+                  events: a.events.slice(0, i),
+                }).includes(after.stage) &&
+                after.stage !== "submitted" &&
+                after.note.trim().length > 0
+              : false;
         if (!(
-          nextStages[before.stage].includes(after.stage) ||
-          (after.stage === "withdrawn" &&
-            !["hired", "rejected", "withdrawn"].includes(before.stage))
+          correction ||
+          (!after.kind &&
+            (nextStages[before.stage].includes(after.stage) ||
+              (after.stage === "withdrawn" &&
+                !["hired", "rejected", "withdrawn"].includes(before.stage))))
         ))
           problem("Invalid stage transition");
         if (after.at < before.at) problem("Invalid event order");
@@ -197,20 +291,70 @@ export const stateSchema = z
 export type State = z.infer<typeof stateSchema>;
 export type Person = State["people"][number];
 export type Application = State["applications"][number];
+export type CandidateUpdate = z.infer<typeof candidateUpdateSchema>;
+export function candidateUpdatesFor(application: Application): CandidateUpdate[] {
+  return (
+    application.candidateUpdates ??
+    application.events.flatMap((event, index) =>
+      index > 0 && event.stage !== "withdrawn"
+        ? [
+            {
+              id: `legacy-stage-${index}`,
+              stage: event.stage,
+              at: event.at,
+              kind: "stage" as const,
+            },
+          ]
+        : [],
+    )
+  );
+}
 export type Action =
   | { type: "select_person"; id: string | null }
   | { type: "profile"; value: z.infer<typeof profileSchema> }
   | { type: "toggle_saved"; jobId: string }
-  | { type: "draft"; jobId: string; notes: string; generated: string; answer: string }
+  | {
+      type: "draft";
+      jobId: string;
+      notes: string;
+      generated: string;
+      answer: string;
+      project?: ProjectDraft;
+      projectStep?: number;
+    }
   | {
       type: "submit";
+      project?: CandidateProject;
       jobId: string;
       notes: string;
       generated: string;
       answer: string;
       consent: boolean;
     }
-  | { type: "stage"; applicationId: string; stage: Stage; note: string }
+  | { type: "review"; applicationId: string; review: RecruiterReview }
+  | { type: "contribution_review"; applicationId: string; review: ContributionReview }
+  | { type: "interview_feedback"; applicationId: string; feedback: string }
+  | { type: "candidate_feedback"; applicationId: string; feedback: string }
+  | { type: "read_candidate_updates"; applicationId: string }
+  | { type: "restart_application"; applicationId: string; reason: string }
+  | {
+      type: "revise_decision";
+      applicationId: string;
+      stage: Stage;
+      reason: string;
+      candidateFeedback?: string;
+    }
+  | {
+      type: "stage";
+      applicationId: string;
+      stage: Stage;
+      note: string;
+      feedback?: string;
+      candidateFeedback?: string;
+      review?: RecruiterReview;
+      contributionReview?: ContributionReview;
+      context?: "contribution";
+    }
   | { type: "withdraw"; applicationId: string }
   | { type: "publish"; job: z.infer<typeof jobSchema> }
   | { type: "company"; name: string; description: string };
@@ -274,6 +418,23 @@ export function transition(
     if (person?.role !== "employer") return fail("Wybierz profil pracodawcy.");
     return person;
   };
+  function notifyCandidate(
+    application: Application,
+    kind: "stage" | "feedback",
+    feedback?: string,
+  ) {
+    const message = feedback?.trim() ? candidateFeedbackSchema.parse(feedback) : undefined;
+    application.candidateUpdates = [
+      ...candidateUpdatesFor(application),
+      {
+        id: newId,
+        stage: application.stage,
+        at: now,
+        kind,
+        ...(message ? { feedback: message } : {}),
+      },
+    ];
+  }
   if (action.type === "select_person") {
     if (action.id !== null && !s.people.some((x) => x.id === action.id))
       fail("Nie znaleziono osoby.");
@@ -308,6 +469,7 @@ export function transition(
         candidateName: p.name,
         cv: p.cv,
         answer: action.answer,
+        project: action.project,
         sourceNotes: action.notes,
         generatedAnswer: action.generated,
         score: p.exampleScore,
@@ -317,6 +479,71 @@ export function transition(
       }),
     );
     s.drafts = s.drafts.filter((x) => !(x.candidateId === p.id && x.jobId === job.id));
+  } else if (action.type === "review" || action.type === "contribution_review") {
+    const p = employer();
+    const application = s.applications.find((x) => x.id === action.applicationId);
+    if (
+      !application ||
+      application.companyId !== p.companyId ||
+      !(
+        hasDecisionSimulation(application) ||
+        (action.type === "contribution_review" && application.project)
+      ) ||
+      !nextStages[application.stage].length
+    )
+      fail("Nie można zapisać oceny tego zgłoszenia.");
+    if (action.type === "contribution_review")
+      application!.contributionReview = contributionReviewSchema.parse(action.review);
+    else application!.recruiterReview = recruiterReviewSchema.parse(action.review);
+  } else if (action.type === "candidate_feedback") {
+    const p = employer();
+    const application = s.applications.find((item) => item.id === action.applicationId);
+    if (!application || application.companyId !== p.companyId)
+      return fail("Wybierz aplikację własnej firmy.");
+    notifyCandidate(application, "feedback", candidateFeedbackSchema.parse(action.feedback));
+  } else if (action.type === "read_candidate_updates") {
+    const p = candidate();
+    const application = s.applications.find((item) => item.id === action.applicationId);
+    if (!application || application.candidateId !== p.id) return fail("Wybierz własną aplikację.");
+    application.candidateUpdates = candidateUpdatesFor(application).map((update) =>
+      update.readAt ? update : { ...update, readAt: now },
+    );
+  } else if (action.type === "restart_application" || action.type === "revise_decision") {
+    const p = employer();
+    const application = s.applications.find((x) => x.id === action.applicationId);
+    if (!application || application.companyId !== p.companyId)
+      return fail("Wybierz aplikację własnej firmy.");
+    const reason = z.string().trim().min(3).max(1000).parse(action.reason);
+    const stage = action.type === "restart_application" ? "submitted" : action.stage;
+    if (action.type === "restart_application") {
+      if (application.stage === "withdrawn")
+        fail("Nie można wznowić aplikacji wycofanej przez kandydata.");
+      if (application.stage === "submitted") return stateSchema.parse(s);
+    } else if (!decisionRevisionTargets(application).includes(stage))
+      fail("Ta zmiana zakończonej decyzji nie jest dostępna.");
+    const kind = stage === "submitted" ? "restart" : "revision";
+    const note = [
+      (kind === "restart" ? "Wznowienie rekrutacji: " : "Zmiana decyzji: ") + reason,
+      application.interviewFeedback ? "Feedback po rozmowie: " + application.interviewFeedback : "",
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+    // Materialize legacy public status events before appending the new private history event.
+    application.candidateUpdates = candidateUpdatesFor(application);
+    application.stage = stage;
+    application.events.push({ stage, at: now, note, kind });
+    notifyCandidate(
+      application,
+      "stage",
+      action.type === "revise_decision" ? action.candidateFeedback : undefined,
+    );
+  } else if (action.type === "interview_feedback") {
+    const p = employer();
+    const application = s.applications.find((x) => x.id === action.applicationId);
+    if (!application || application.companyId !== p.companyId)
+      fail("Wybierz aplikację własnej firmy.");
+    if (!nextStages[application!.stage].length) fail("Proces rekrutacyjny jest zakończony.");
+    application!.interviewFeedback = interviewFeedbackSchema.parse(action.feedback);
   } else if (action.type === "stage" || action.type === "withdraw") {
     const application = s.applications.find((x) => x.id === action.applicationId);
     if (!application) return fail("Nie znaleziono aplikacji.");
@@ -333,8 +560,71 @@ export function transition(
       if (application.companyId !== p.companyId || !nextStages[application.stage].includes(stage))
         fail("Ta zmiana etapu nie jest dostępna.");
     }
+    let eventNote = action.type === "stage" ? action.note : "";
+    if (action.type === "stage") {
+      if (action.feedback !== undefined)
+        application.interviewFeedback = interviewFeedbackSchema.parse(action.feedback);
+      if (application.interviewFeedback)
+        eventNote = ["Feedback po rozmowie: " + application.interviewFeedback, eventNote]
+          .filter(Boolean)
+          .join("\n\n");
+    }
+    if (action.type === "stage" && action.review) {
+      if (!hasDecisionSimulation(application))
+        fail("Brak materiału symulacji dla tego zgłoszenia.");
+      application.recruiterReview = recruiterReviewSchema.parse(action.review);
+    }
+    if (action.type === "stage" && action.contributionReview) {
+      if (!application.project && !hasDecisionSimulation(application))
+        fail("Brak opisu wkładu dla tego zgłoszenia.");
+      application.contributionReview = contributionReviewSchema.parse(action.contributionReview);
+    }
+    if (
+      action.type === "stage" &&
+      application.contributionReview &&
+      (action.context === "contribution" || action.contributionReview)
+    ) {
+      const review = application.contributionReview;
+      const references = review.references
+        .map(
+          (key) =>
+            projectContributionPoints(application.project).find((item) => item.id === key)!.title,
+        )
+        .join("; ");
+      eventNote = [
+        "Wkład w projekt — deklaracje, nie weryfikacja autorstwa",
+        "Punkty: " + references,
+        "Wkład i podział odpowiedzialności: " + review.observations,
+        "Pytania i niewiadome: " + review.questions,
+        eventNote,
+      ]
+        .filter(Boolean)
+        .join("\n\n");
+    }
+    if (
+      action.type === "stage" &&
+      application.recruiterReview &&
+      action.context !== "contribution" &&
+      !action.contributionReview
+    ) {
+      const review = application.recruiterReview;
+      const references = review.references
+        .map((key) => simulationSteps.find((item) => item.id === key)!.title)
+        .join("; ");
+      eventNote = [
+        "Ocena przygotowanego materiału symulacji",
+        "Fragmenty: " + references,
+        "Obserwacje: " + review.observations,
+        "Pytania i niewiadome: " + review.questions,
+        eventNote,
+      ]
+        .filter(Boolean)
+        .join("\n\n");
+    }
+    if (action.type === "stage") application.candidateUpdates = candidateUpdatesFor(application);
     application.stage = stage;
-    application.events.push({ stage, at: now, note: action.type === "stage" ? action.note : "" });
+    application.events.push({ stage, at: now, note: eventNote });
+    if (action.type === "stage") notifyCandidate(application, "stage", action.candidateFeedback);
   } else if (action.type === "publish") {
     const p = employer();
     const job = jobSchema.parse(action.job);

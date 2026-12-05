@@ -10,10 +10,11 @@ A participant can start with Node.js 24 and npm, extend the prototype and test a
 
 ## Behavior
 
-- Preserve Polish product UI, Build / Apply / Lead taxonomy, local assets and shared Base UI controls. New and changed UI follows the accepted Poster People [design system](docs/design-system/README.md); adapt its visual roles within the requested scope while preserving the product contract. Installing the reference does not itself convert current application styling.
+- Preserve Polish product UI, Build / Apply / Lead taxonomy, local assets and shared Base UI controls. New and changed UI follows the accepted Warsztat zadań / System Weaver [design system](docs/design-system/README.md); adapt its visual roles within the requested scope while preserving the product contract. Installing the reference does not itself convert current application styling.
 - Use prepared personas instead of real accounts. Candidate and employer views share one browser-local scenario.
 - Provide reset, validated import/export and recovery guidance.
 - Retain jobs, filters/list/map, companies, profiles, sample CVs, saved jobs, application drafts/submission and recruiting decisions.
+- Candidates can submit an approved prior-project contribution (context, own/team work and effect) through a four-step local wizard; immutable project data is shared with the employer view.
 - Candidates write their application answers directly; there is no candidate notes editor or AI proposal flow. Legacy candidate notes/generated text remain separate from approved answers in version-1 saves and imports, and are preserved when saving or submitting a resumed draft.
 - Preserve employer source briefs separately from approved descriptions. UX demonstrations are not evidence of model quality or hiring probability.
 - Keep submitted applications/CVs immutable while profiles and jobs evolve.

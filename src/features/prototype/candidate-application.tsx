@@ -1,8 +1,10 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ProjectSummary } from "./project-summary";
 import { ApplicationRecord } from "./application-record";
 import type { Application } from "./model";
 import { usePrototype } from "./store";
+import { CandidateApplicationUpdates } from "./candidate-updates";
 
 export function CandidateApplication({ application }: { application: Application }) {
   const { state, run } = usePrototype();
@@ -23,11 +25,23 @@ export function CandidateApplication({ application }: { application: Application
 
   return (
     <>
+      <CandidateApplicationUpdates application={application} />
       <ApplicationRecord
         application={application}
         companyName={company?.name ?? ""}
         audience="candidate"
         history={application.events.map(({ stage, at }) => ({ stage, at }))}
+        extraSections={
+          application.project
+            ? [
+                {
+                  value: "project",
+                  label: "Wkład w projekt",
+                  content: <ProjectSummary project={application.project} />,
+                },
+              ]
+            : []
+        }
         statusRef={statusRef}
         footer={
           terminal ? (

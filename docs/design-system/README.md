@@ -1,3 +1,9 @@
+# Active direction: System Weaver
+
+**Warsztat zadań / hero B is the active visual authority.** Read [WORKSHOP.md](WORKSHOP.md) and [GUI.md](../../GUI.md). The user explicitly superseded Poster People for this fork. The material below is retained as historical integration documentation; its visual requirements do not override the active guide. Keep the original agent-kit immutable.
+
+---
+
 # DoRoboty.ai design system — project instructions
 
 **Poster People v1.0.0 is the required visual reference for new and changed screens.** It is the accepted rounded, illustrated listing/offer system with Geist Serif headings. Use this directory before choosing page composition, typography, color or component treatment. The previous theme guidance has been removed at Wojtek's request.

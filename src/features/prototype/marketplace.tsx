@@ -7,7 +7,7 @@ import { BackLink } from "@/components/back-link";
 import { ResponsivePanel } from "@/components/responsive-panel";
 import { SalaryFact } from "@/features/jobs/salary-fact";
 import { functionLabels } from "@/features/jobs/presentation";
-import peopleArt from "../../../docs/design-system/agent-kit/assets/people.png";
+import { WorkshopHero } from "@/features/jobs/workshop-hero";
 import { CompanyLogo } from "@/features/jobs/company-logo";
 import { JobCard } from "@/features/jobs/job-card";
 import { JobFiltersForm } from "@/features/jobs/job-filters";
@@ -153,64 +153,13 @@ export function JobsPage() {
     <>
       <section className="pp-intro-section">
         <div className="pp-container">
-          <div className="pp-intro-grid">
-            <div className="pp-intro-copy">
-              <h1>
-                Dobra robota.
-                <br />
-                <span>Z AI w środku.</span>
-              </h1>
-              <p>
-                Dla ludzi, którzy tworzą, wdrażają i rozwijają AI.
-                <br />
-                Znajdź rolę, w której zrobisz coś dobrego.
-              </p>
-            </div>
-            <img
-              className="pp-people-art"
-              src={peopleArt}
-              alt="Dwie osoby pracujące razem z laptopem"
-            />
-          </div>
-          <form
-            key={`${filters.query ?? ""}:${filters.location ?? ""}`}
-            className="pp-search-form"
-            onSubmit={search}
-          >
-            <label className="pp-search-field">
-              <span>
-                <Search className="pp-icon" />
-              </span>
-              <span className="sr-only">Szukaj ofert</span>
-              <input
-                name="query"
-                aria-label="Szukaj ofert"
-                maxLength={100}
-                defaultValue={filters.query ?? ""}
-                placeholder="Stanowisko, firma lub słowo kluczowe"
-              />
-            </label>
-            <label className="pp-location-field">
-              <span>
-                <MapPin className="pp-icon" />
-              </span>
-              <select
-                name="location"
-                aria-label="Lokalizacja"
-                defaultValue={filters.location ?? ""}
-              >
-                <option value="">Cała Polska</option>
-                {[...new Set([...locations, ...(filters.location ? [filters.location] : [])])].map(
-                  (x) => (
-                    <option key={x}>{x}</option>
-                  ),
-                )}
-              </select>
-            </label>
-            <Button type="submit" className="pp-search-submit">
-              Szukaj <ArrowRight className="pp-icon" />
-            </Button>
-          </form>
+          <WorkshopHero
+            query={filters.query}
+            location={filters.location}
+            locations={locations}
+            suggestions={all.slice(0, 4).map((job) => job.title)}
+            onSearch={search}
+          />
           <div className="pp-category-tabs" aria-label="Kategorie ofert">
             {(
               [
@@ -395,6 +344,46 @@ export function JobPage() {
           <div className="pp-offer-hero-bottom">
             <span>{job.summary}</span>
           </div>
+          <section className="project-offer-invitation" aria-label="Aplikuj z opisem projektu">
+            <h2>Pokaż swój wkład, nie tylko stanowisko</h2>
+            <p>
+              Opisz jeden projekt: co zrobiłeś samodzielnie, co powstało wspólnie i jaki był efekt.
+            </p>
+            <div className="project-offer-columns">
+              <div>
+                <strong>Moja praca</strong>
+                <span>Twoje konkretne działania</span>
+              </div>
+              <div>
+                <strong>Wspólnie</strong>
+                <span>Podział odpowiedzialności</span>
+              </div>
+              <div>
+                <strong>Efekt</strong>
+                <span>Rezultat i niewiadome</span>
+              </div>
+            </div>
+            {person?.role === "candidate" ? (
+              <Link
+                className={buttonVariants()}
+                to={submitted ? "/app/aplikacje/" + submitted.id : "/aplikuj/" + job.slug}
+              >
+                {submitted ? "Zobacz swoją aplikację" : "Aplikuj z opisem projektu"}
+                <ArrowRight />
+              </Link>
+            ) : (
+              <Link
+                className={buttonVariants()}
+                to={
+                  "/auth/sign-in?audience=candidate&next=" +
+                  encodeURIComponent("/aplikuj/" + job.slug)
+                }
+              >
+                Wybierz kandydata i aplikuj
+                <ArrowRight />
+              </Link>
+            )}
+          </section>
         </header>
         <aside className="pp-offer-sidebar">
           <div className="pp-offer-action-card">
@@ -480,7 +469,6 @@ export function JobPage() {
                 Oferty tej firmy <ArrowRight />
               </Link>
             </div>
-            <img src={peopleArt} alt="" />
           </div>
         </section>
       </div>

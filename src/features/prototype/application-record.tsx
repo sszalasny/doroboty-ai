@@ -1,4 +1,5 @@
 import type { ReactNode, Ref } from "react";
+import { ApplicationProgress } from "./application-progress";
 import { BackLink } from "@/components/back-link";
 import { ProcessTimeline } from "@/components/process-timeline";
 import { RecordSheet } from "@/components/record-sheet";
@@ -21,6 +22,7 @@ export function ApplicationRecord({
   statusRef,
   children,
   footer,
+  extraSections = [],
 }: {
   application: Pick<
     Application,
@@ -32,6 +34,7 @@ export function ApplicationRecord({
   statusRef?: Ref<HTMLSpanElement>;
   children?: ReactNode;
   footer?: ReactNode;
+  extraSections?: { value: string; label: string; content: ReactNode }[];
 }) {
   const candidate = audience === "candidate";
   const title = candidate ? application.jobTitle : application.candidateName;
@@ -64,10 +67,12 @@ export function ApplicationRecord({
           )}
         </div>
       </header>
+      {!candidate && <ApplicationProgress stage={application.stage} history={history} />}
       <div className="recruiting-layout">
         <RecordSheet
           label={candidate ? "Twoja wysłana aplikacja" : "Materiały kandydata"}
           sections={[
+            ...extraSections,
             {
               value: "answer",
               label: "Odpowiedź",

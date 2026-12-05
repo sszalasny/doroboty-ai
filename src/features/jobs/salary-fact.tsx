@@ -8,7 +8,7 @@ export function SalaryFact({ job }: { job: Job }) {
     .map((x) => new Intl.NumberFormat("pl-PL").format(x))
     .join("–");
   return (
-    <div>
+    <div className="pp-salary-fact">
       {amount ? (
         <>
           <span className="pp-salary-tag">

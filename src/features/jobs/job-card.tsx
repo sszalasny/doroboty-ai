@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { ArrowUpRight, Bookmark, MapPin, Monitor } from "lucide-react";
+import { Bookmark, MapPin, Monitor } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePrototype } from "@/features/prototype/store";
 import type { JobWithCompany } from "./types";
@@ -20,7 +20,9 @@ export function JobCard({ job, saved }: { job: JobWithCompany; saved?: boolean }
           <span className="pp-job-category">{categoryLabels[job.category]}</span>
         </div>
         <h3 className="pp-job-title">
-          <Link to={`/oferty/${job.slug}`}>{job.title}</Link>
+          <Link className="sw-card-link" to={`/oferty/${job.slug}`}>
+            {job.title}
+          </Link>
         </h3>
         <div className="pp-job-facts">
           <span>
@@ -47,7 +49,7 @@ export function JobCard({ job, saved }: { job: JobWithCompany; saved?: boolean }
               className="pp-save-button"
               variant="ghost"
               size="icon-sm"
-              aria-label={`Zapisz ofertę: ${job.title}`}
+              aria-label={`${saved ? "Usuń z zapisanych" : "Zapisz ofertę"}: ${job.title}`}
               aria-pressed={saved}
               onClick={() => run({ type: "toggle_saved", jobId: job.id })}
             >
@@ -56,9 +58,6 @@ export function JobCard({ job, saved }: { job: JobWithCompany; saved?: boolean }
           )}
         </div>
         <SalaryFact job={job} />
-        <Link className="pp-detail-button" to={`/oferty/${job.slug}`}>
-          Zobacz rolę <ArrowUpRight className="pp-icon" />
-        </Link>
       </div>
     </article>
   );

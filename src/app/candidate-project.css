@@ -1,0 +1,338 @@
+/* Candidate contribution journey: selected mockups 1B / 2A / 3A / 4A / 5A / 6B. */
+.project-offer-invitation {
+  margin: 0 -12px 24px;
+  padding: 24px;
+  border-radius: 12px;
+  background: #efecff;
+}
+.project-offer-invitation h2 {
+  font-size: 24px;
+  line-height: 1.3;
+  letter-spacing: -0.5px;
+}
+.project-offer-invitation > p {
+  font-size: 14px;
+  color: #625e78;
+  line-height: 1.7;
+  margin-top: 10px;
+}
+.project-offer-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-block: 20px;
+}
+.project-offer-columns strong,
+.project-offer-columns span {
+  display: block;
+  font-size: 13px;
+}
+.project-offer-columns span {
+  color: #625e78;
+  margin-top: 5px;
+  font-size: 12px;
+}
+.project-offer-invitation > a {
+  white-space: normal;
+}
+.candidate-project-page {
+  max-width: 1080px;
+  padding-block: 28px 60px;
+}
+.candidate-project-context {
+  margin-block: 24px 28px;
+}
+.candidate-project-context h1 {
+  font-size: 28px;
+  letter-spacing: -0.7px;
+  line-height: 1.35;
+  margin-block: 8px;
+}
+.candidate-project-context p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #777387;
+}
+.candidate-project-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  list-style: none;
+  padding: 0;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.candidate-project-steps li {
+  min-width: 0;
+}
+.candidate-project-steps button {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  white-space: normal;
+  font-size: 14px;
+  color: #777387;
+}
+.candidate-project-steps button > span {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #d2ccdf;
+  border-radius: 50%;
+  font-size: 13px;
+  background: white;
+}
+.candidate-project-steps button svg {
+  width: 15px;
+  height: 15px;
+}
+.candidate-project-steps li[data-state="current"] button {
+  color: #604fcd;
+  background: #efecff;
+}
+.candidate-project-steps li[data-state="current"] button > span,
+.candidate-project-steps li[data-state="done"] button > span {
+  background: #604fcd;
+  border-color: #604fcd;
+  color: white;
+}
+.candidate-project-steps button:disabled {
+  background: transparent;
+  opacity: 1;
+}
+.candidate-project-form {
+  background: white;
+  border: 1px solid #e7e5ef;
+  border-radius: 16px;
+  padding: 40px 48px;
+}
+.candidate-project-form > h2 {
+  font-size: 30px;
+  letter-spacing: -0.7px;
+  line-height: 1.3;
+  margin-bottom: 14px;
+}
+.candidate-project-form > h2:focus {
+  outline: none;
+}
+.candidate-project-lead {
+  color: #777387;
+  font-size: 15px;
+  line-height: 1.75;
+  margin-bottom: 28px;
+}
+.candidate-project-field {
+  margin-block: 22px;
+  min-width: 0;
+}
+.candidate-project-field > label {
+  display: block;
+  font-size: 14px;
+  font-weight: 650;
+  color: #130b43;
+  margin-bottom: 8px;
+}
+.candidate-project-field textarea {
+  min-height: 96px;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.candidate-project-field input {
+  font-size: 15px;
+  min-height: 44px;
+}
+.candidate-project-help {
+  font-size: 12px;
+  color: #777387;
+  line-height: 1.7;
+  margin-top: 8px;
+}
+.candidate-project-field .error-message {
+  margin-top: 8px;
+}
+.candidate-project-metrics {
+  padding-top: 24px;
+  margin-top: 28px;
+  border-top: 1px solid #e7e5ef;
+}
+.candidate-project-metrics h3 {
+  font-size: 21px;
+  line-height: 1.4;
+}
+.candidate-project-metrics > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.candidate-project-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-block: 22px;
+  font-size: 14px;
+  line-height: 1.7;
+  cursor: pointer;
+}
+.candidate-project-checkbox input {
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  flex-shrink: 0;
+  accent-color: #604fcd;
+}
+.candidate-project-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 24px;
+  margin-top: 28px;
+  border-top: 1px solid #e7e5ef;
+  background: white;
+}
+.candidate-project-footer > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.candidate-project-footer button {
+  white-space: normal;
+  text-align: left;
+}
+.candidate-project-cv {
+  padding: 18px;
+  border: 1px solid #e7e5ef;
+  border-radius: 10px;
+  margin-block: 24px;
+}
+.candidate-project-cv summary {
+  font-size: 15px;
+  color: #130b43;
+  cursor: pointer;
+}
+.candidate-project-cv > div {
+  margin-top: 16px;
+}
+.candidate-project-summary {
+  min-width: 0;
+}
+.candidate-project-summary > header {
+  margin-bottom: 22px;
+}
+.candidate-project-summary h3 {
+  font-size: 22px;
+  line-height: 1.4;
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+.candidate-project-summary p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #625e78;
+}
+.candidate-project-summary section {
+  padding: 20px;
+  border: 1px solid #e7e5ef;
+  border-radius: 10px;
+  margin-top: 12px;
+}
+.candidate-project-summary section > div {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.candidate-project-summary h4 {
+  flex: 1;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.candidate-section-number {
+  color: #604fcd;
+  background: #efecff;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.candidate-project-list-preview {
+  border-top: 1px solid #e7e5ef;
+  padding-top: 18px;
+  margin-top: 18px;
+}
+.candidate-project-list-preview > span {
+  display: inline-block;
+  font-size: 11px;
+  color: #604fcd;
+  background: #efecff;
+  padding: 4px 8px;
+  border-radius: 5px;
+  margin-bottom: 10px;
+}
+.candidate-project-list-preview h3 {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+.candidate-project-list-preview p {
+  font-size: 13px;
+  color: #625e78;
+  line-height: 1.7;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.candidate-project-list-preview > a {
+  display: inline-block;
+  font-size: 13px;
+  color: #604fcd;
+  margin-top: 14px;
+  text-decoration: underline;
+}
+@media (max-width: 700px) {
+  .candidate-project-form {
+    padding: 26px 22px;
+  }
+  .candidate-project-form > h2 {
+    font-size: 25px;
+  }
+  .candidate-project-context h1 {
+    font-size: 23px;
+  }
+  .candidate-project-steps {
+    gap: 4px;
+  }
+  .candidate-project-steps button {
+    flex-direction: column;
+    font-size: 12px;
+    gap: 6px;
+    padding-inline: 3px;
+  }
+  .candidate-project-metrics > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .candidate-project-summary section {
+    padding: 16px;
+  }
+  .candidate-project-summary section > div {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .candidate-project-footer > button {
+    width: 100%;
+    justify-content: center;
+  }
+  .project-offer-invitation {
+    margin-inline: -4px;
+    padding: 20px;
+  }
+  .project-offer-invitation h2 {
+    font-size: 21px;
+  }
+  .project-offer-columns {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
