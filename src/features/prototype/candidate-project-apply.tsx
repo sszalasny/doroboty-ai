@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Check, ArrowRight, ArrowLeft } from "lucide-react";
+import { usePostHog } from "@posthog/react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -42,6 +43,7 @@ export function ContributionApplyPage() {
 }
 function CandidateProjectForm({ job, person }: { job: JobWithCompany; person: Person }) {
   const { state, run, saving } = usePrototype();
+  const posthog = usePostHog();
   const draft = state.drafts.find(
     (item) => item.candidateId === person.id && item.jobId === job.id,
   );
@@ -84,7 +86,10 @@ function CandidateProjectForm({ job, person }: { job: JobWithCompany; person: Pe
       project,
       projectStep: nextStep,
     });
-    if (saved) setMessage("Szkic zapisany w bieżącym scenariuszu.");
+    if (saved) {
+      posthog?.capture("application_draft_saved", { project_step: nextStep + 1 });
+      setMessage("Szkic zapisany w bieżącym scenariuszu.");
+    }
     return saved;
   }
   async function submit(event: FormEvent) {
@@ -130,6 +135,12 @@ function CandidateProjectForm({ job, person }: { job: JobWithCompany; person: Pe
         project: result.data,
       })
     ) {
+      const hasMeasurement = !result.data.measurementUnknown;
+      posthog?.capture("application_submitted", { has_measurement: hasMeasurement });
+      posthog?.logger.info("application submitted", {
+        event: "application_submitted",
+        has_measurement: hasMeasurement,
+      });
       sent.current = true;
       navigate("/app/aplikacje?wyslano=1");
     }

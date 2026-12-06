@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { usePostHog } from "@posthog/react";
 import { Link, useSearchParams } from "react-router";
 import {
   ArrowLeft,
@@ -60,6 +61,7 @@ function DecisionNote({ text }: { text: string }) {
 }
 export function RecruitingApplication({ application }: { application: Application }) {
   const { state, run, saving } = usePrototype();
+  const posthog = usePostHog();
   const [params, setParams] = useSearchParams();
   const mode =
     params.get("view") === "history"
@@ -150,6 +152,16 @@ export function RecruitingApplication({ application }: { application: Applicatio
         context: "contribution",
       })
     ) {
+      posthog?.capture("application_stage_changed", {
+        from_stage: application.stage,
+        to_stage: target,
+      });
+      posthog?.logger.info("application stage changed", {
+        event: "application_stage_changed",
+        from_stage: application.stage,
+        to_stage: target,
+      });
+      if (candidateFeedback.trim()) posthog?.capture("candidate_feedback_sent");
       if (parsed) setReview(parsed);
       setNote("");
       setTargetStage(nextStages[target][0] ?? target);
@@ -175,6 +187,16 @@ export function RecruitingApplication({ application }: { application: Applicatio
         context: "contribution",
       })
     ) {
+      posthog?.capture("application_stage_changed", {
+        from_stage: application.stage,
+        to_stage: stage,
+      });
+      posthog?.logger.info("application stage changed", {
+        event: "application_stage_changed",
+        from_stage: application.stage,
+        to_stage: stage,
+      });
+      if (candidateFeedback.trim()) posthog?.capture("candidate_feedback_sent");
       setFeedback(feedback.trim());
       setNotice(
         candidateFeedback.trim()
@@ -194,6 +216,7 @@ export function RecruitingApplication({ application }: { application: Applicatio
         feedback: candidateFeedback,
       })
     ) {
+      posthog?.capture("candidate_feedback_sent");
       setCandidateFeedback("");
       setNotice("Wysłano feedback do aplikacji kandydata.");
     }
@@ -226,6 +249,18 @@ export function RecruitingApplication({ application }: { application: Applicatio
             candidateFeedback,
           })
         ) {
+          posthog?.capture("application_stage_changed", {
+            from_stage: application.stage,
+            to_stage: stage,
+            change_type: "revision",
+          });
+          posthog?.logger.info("application stage changed", {
+            event: "application_stage_changed",
+            from_stage: application.stage,
+            to_stage: stage,
+            change_type: "revision",
+          });
+          if (candidateFeedback.trim()) posthog?.capture("candidate_feedback_sent");
           setNotice("Zmieniono decyzję. Poprzedni zapis pozostaje w historii.");
           pendingFocus.current = "status";
           statusRef.current?.focus();
