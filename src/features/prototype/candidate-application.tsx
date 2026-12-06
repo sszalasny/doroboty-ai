@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { usePostHog } from "@posthog/react";
 import { Button } from "@/components/ui/button";
 import { ProjectSummary } from "./project-summary";
 import { ApplicationRecord } from "./application-record";
@@ -8,6 +9,7 @@ import { CandidateApplicationUpdates } from "./candidate-updates";
 
 export function CandidateApplication({ application }: { application: Application }) {
   const { state, run, saving } = usePrototype();
+  const posthog = usePostHog();
   const [confirming, setConfirming] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const statusRef = useRef<HTMLSpanElement>(null);
@@ -60,6 +62,7 @@ export function CandidateApplication({ application }: { application: Application
                   disabled={saving}
                   onClick={async () => {
                     if (await run({ type: "withdraw", applicationId: application.id })) {
+                      posthog?.capture("application_withdrawn");
                       focusAfter.current = "status";
                       statusRef.current?.focus();
                       setConfirming(false);
