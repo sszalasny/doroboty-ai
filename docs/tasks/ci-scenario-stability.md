@@ -69,3 +69,10 @@ positives: built-in chrome:// and chrome-extension:// PDF viewer resources were
 counted as external network requests. The assertion now checks actual HTTP(S)
 requests; both PDF scenarios pass after correction. The final pushed revision is
 verified by the complete Linux gate and configured analytics step.
+
+A later CI run isolated a remaining two-case race after returning from recruiter
+history: selecting Działanie=close was followed by a value of advance. The process
+panel is rendered in both history and source layouts, and is remounted on the view
+change. Tests could select the old history panel before React committed the source
+view. sourceMode now waits for .recruiter-source-layout before touching controls;
+all explicit returns from history, including reviewMode, use that helper.

@@ -50,6 +50,11 @@ async function choose(page: Page, name: string) {
   await expect(page).toHaveURL(/#\/app(?:\/oferty|\/case)?$/);
   await waitForSave(page);
 }
+async function sourceMode(page: Page) {
+  await page.getByRole("button", { name: "Wróć do aplikacji", exact: true }).click();
+  // Both views have process controls; only edit the newly mounted destination panel.
+  await expect(page.locator(".recruiter-source-layout")).toBeVisible();
+}
 async function reviewMode(page: Page) {
   await expect(page.locator(".recruiter-detail")).toBeVisible();
   const back = page.getByRole("button", { name: "Wróć do aplikacji", exact: true });
@@ -57,8 +62,7 @@ async function reviewMode(page: Page) {
     page.getByRole("button", { name: /^(Wróć do aplikacji|Przejdź do oceny|Wróć do opisu)$/ }),
   ).toBeVisible();
   if (await back.isVisible()) {
-    await back.click();
-    await expect(back).not.toBeVisible();
+    await sourceMode(page);
   }
   const open = page.getByRole("button", { name: "Przejdź do oceny", exact: true });
   if (await open.isVisible()) await open.click();
@@ -1336,7 +1340,7 @@ for (const width of [1280, 390])
       await page.reload();
       await openHistory(page);
       await expect(page.locator(".recruiter-history")).toContainText(text);
-      await page.getByRole("button", { name: "Wróć do aplikacji", exact: true }).click();
+      await sourceMode(page);
       await expect(feedback).toHaveAttribute("readonly", "");
       await expect(page.getByRole("button", { name: "Zapisz feedback", exact: true })).toHaveCount(
         0,
@@ -1422,7 +1426,7 @@ for (const width of [1280, 390])
       await expect(page.locator(".recruiter-history")).toContainText("Odrzucenie");
       await expect(page.locator('.application-progress li[data-state="skipped"]')).toHaveCount(1);
       await page.reload();
-      await page.getByRole("button", { name: "Wróć do aplikacji", exact: true }).click();
+      await sourceMode(page);
       await page.getByRole("button", { name: "Zmień decyzję", exact: true }).click();
       await page
         .getByRole("combobox", { name: "Nowa decyzja lub etap", exact: true })
@@ -1436,7 +1440,7 @@ for (const width of [1280, 390])
       await openHistory(page);
       await expect(page.locator(".recruiter-history")).toContainText(reason);
       await expect(page.locator('.application-progress li[data-state="complete"]')).toHaveCount(0);
-      await page.getByRole("button", { name: "Wróć do aplikacji", exact: true }).click();
+      await sourceMode(page);
       await page.getByRole("combobox", { name: "Działanie", exact: true }).selectOption("close");
       await expect(page.getByRole("combobox", { name: "Działanie", exact: true })).toHaveValue(
         "close",
