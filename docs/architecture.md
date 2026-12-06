@@ -25,6 +25,16 @@ volatile page memory, with no error message, stack, URL, form contents or automa
 network delivery. Settings and the recovery screen provide a manual JSON download.
 Reload discards diagnostics. See [release and recovery](RELEASE.md).
 
+## Optional browser analytics
+
+When both public `VITE_POSTHOG_KEY` and `VITE_POSTHOG_HOST` build variables are
+configured, main.tsx asynchronously loads the PostHog SDK outside React. The
+analytics feature tracks initial/hash-route pageviews and masked browser
+interactions. It strips URL queries, disables replay/error collection/surveys and
+never receives scenario state. Anonymous identity is memory-only. Without the
+variables the SDK is not loaded. Local recovery diagnostics remain independent.
+See [setup](../README.md#optional-posthog-browser-analytics).
+
 ## Evidence and distribution
 
 The baseline historical CSV and JSON are separate from interactive state. Future evidence must arrive in a separately reviewed package. package:participant copies only explicit allowed files/directories, including the complete docs/design-system guide/kit, and omits docs/source, historical task notes, agent run history and .git. A packet verifier checks the baseline data; packaging also verifies a pristine file/hash manifest. Ordinary checks permit participants to edit code and generate build/test output without invalidating a distribution fingerprint. Instructor repository history is never participant-safe.
