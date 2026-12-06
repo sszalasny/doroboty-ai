@@ -1,32 +1,37 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import posthog from "posthog-js";
-import { PostHogErrorBoundary, PostHogProvider } from "@posthog/react";
+import { PostHogProvider } from "@posthog/react";
 import { App } from "./features/prototype/app";
 import { installDiagnostics } from "./features/prototype/diagnostics";
 import { PrototypeErrorBoundary } from "./features/prototype/error-boundary";
 import "./app/globals.css";
 
-const posthogToken = import.meta.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN?.trim();
-
-if (posthogToken) {
-  posthog.init(posthogToken, {
-    api_host: import.meta.env.VITE_PUBLIC_POSTHOG_HOST,
-    defaults: "2026-08-30",
-    logs: {
-      serviceName: "doroboty-ai-case-web",
-      environment: import.meta.env.MODE,
-    },
-  });
-} else if (import.meta.env.DEV) {
-  console.error(
-    "VITE_PUBLIC_POSTHOG_PROJECT_TOKEN variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once VITE_PUBLIC_POSTHOG_PROJECT_TOKEN is configured",
-  );
-}
+const posthogToken =
+  import.meta.env.VITE_POSTHOG_KEY?.trim() ||
+  import.meta.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN?.trim();
+const posthogHost =
+  import.meta.env.VITE_POSTHOG_HOST?.trim() || import.meta.env.VITE_PUBLIC_POSTHOG_HOST?.trim();
+const analyticsEnabled = Boolean(posthogToken && posthogHost);
 
 const stopDiagnostics = installDiagnostics(window);
-if (import.meta.hot) import.meta.hot.dispose(stopDiagnostics);
-
+let stopAnalytics = () => {};
+let disposed = false;
+if (analyticsEnabled) {
+  void import("./features/analytics/posthog")
+    .then(({ installBrowserAnalytics }) => {
+      if (!disposed) stopAnalytics = installBrowserAnalytics(window, posthogToken, posthogHost);
+    })
+    .catch(() => {
+      // Analytics loading failures must not block the application.
+    });
+}
+if (import.meta.hot)
+  import.meta.hot.dispose(() => {
+    disposed = true;
+    stopDiagnostics();
+    stopAnalytics();
+  });
 const app = (
   <PrototypeErrorBoundary>
     <App />
@@ -35,12 +40,6 @@ const app = (
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    {posthogToken ? (
-      <PostHogProvider client={posthog}>
-        <PostHogErrorBoundary>{app}</PostHogErrorBoundary>
-      </PostHogProvider>
-    ) : (
-      app
-    )}
+    {analyticsEnabled ? <PostHogProvider client={posthog}>{app}</PostHogProvider> : app}
   </StrictMode>,
 );

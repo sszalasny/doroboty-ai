@@ -19,6 +19,36 @@ Open http://127.0.0.1:3001. No environment file, account, database or additional
 
 Select Anna or Marek as a candidate, Karolina or Tomasz as an employer, or the instructor. Publish a job, apply, switch person and record the employer decision. Changes survive reload in this browser; settings provide export, import and reset. AI and scores simulate prepared scenarios. Use example CVs only.
 
+## Optional PostHog browser analytics
+
+Copy `.env.example` to `.env.local` and set `VITE_POSTHOG_KEY` to the public
+PostHog project key (not a personal API key), and `VITE_POSTHOG_HOST` to the
+project ingestion host: `https://eu.i.posthog.com` for EU or
+`https://us.i.posthog.com` for US. Both values are required; otherwise analytics
+does not initialize and the app works locally as before.
+
+The wizard's `VITE_PUBLIC_POSTHOG_PROJECT_TOKEN` and `VITE_PUBLIC_POSTHOG_HOST`
+names are accepted as fallbacks. `VITE_POSTHOG_KEY` and `VITE_POSTHOG_HOST` take
+precedence. React hooks and browser capture use the same SDK client and one
+initialization; the wizard's custom business events remain available without
+identifying shared prototype personas.
+
+For Vercel, add both variables in the project's Environment Variables for the
+intended deployment environments, then rebuild/redeploy. Vite embeds these public
+values at build time; changing variables alone does not update an existing build.
+
+The SDK captures `$pageview` on the first screen and hash route changes, plus
+`$autocapture` click/change/submit interactions. Query-only filter changes do not
+create extra pageviews. URL queries are stripped and DOM text/attributes are
+masked. Scenario records and form contents are not passed to analytics. Session
+recording, automatic errors, surveys and person profiles are disabled. Anonymous
+identity exists only in page memory, so a reload starts a new identity.
+See [PostHog configuration](https://posthog.com/docs/libraries/js/config).
+
+To verify a configured deployment, open PostHog's live events, load the homepage,
+navigate to an offer and click a button. Confirm `$pageview` and `$autocapture`
+arrive without form text or URL search terms. Ad blockers can prevent delivery.
+
 ## Build and verify
 
 ```sh

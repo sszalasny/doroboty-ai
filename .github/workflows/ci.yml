@@ -20,9 +20,14 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm exec playwright install --with-deps chromium
+      - run: npm exec -- playwright install --with-deps chromium
       - run: ./scripts/verify
       - run: npm run package:participant -- /tmp/doroboty-participant
+      - name: Verify configured browser analytics
+        run: npm run build && npm run test:e2e -- tests/e2e/analytics.spec.ts
+        env:
+          VITE_POSTHOG_KEY: phc_browser_test
+          VITE_POSTHOG_HOST: https://eu.i.posthog.com
       - uses: actions/upload-artifact@v4
         if: always()
         with:
