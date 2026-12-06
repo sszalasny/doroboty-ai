@@ -291,6 +291,7 @@ export function EmployerJobEditor() {
 }
 export function CompanyEditor() {
   const { state, run, saving } = usePrototype();
+  const posthog = usePostHog();
   const person = currentPerson(state)!;
   const company = state.companies.find((x) => x.id === person.companyId)!;
   const [message, setMessage] = useState("");
@@ -303,8 +304,10 @@ export function CompanyEditor() {
         name: String(data.get("name")),
         description: String(data.get("description")),
       })
-    )
+    ) {
+      posthog?.capture("company_profile_updated");
       setMessage("Dane firmy zostały zapisane.");
+    }
   }
   return (
     <>

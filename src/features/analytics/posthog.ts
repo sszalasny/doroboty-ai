@@ -49,25 +49,13 @@ export function installBrowserAnalytics(
   try {
     posthog.init(key.trim(), {
       api_host: host.trim(),
-      autocapture: {
-        dom_event_allowlist: ["click", "change", "submit"],
-        capture_copied_text: false,
-      },
+      // Hash-based navigation needs explicit, sanitized pageview capture.
       capture_pageview: false,
-      capture_pageleave: false,
-      mask_all_text: true,
-      mask_all_element_attributes: true,
-      disable_session_recording: true,
-      capture_exceptions: false,
-      capture_performance: false,
-      capture_heatmaps: false,
-      capture_dead_clicks: false,
-      save_referrer: false,
-      save_campaign_params: false,
-      person_profiles: "never",
-      persistence: "memory",
-      disable_surveys: true,
-      advanced_disable_feature_flags: true,
+      capture_exceptions: {
+        capture_console_errors: false,
+        capture_unhandled_errors: true,
+        capture_unhandled_rejections: true,
+      },
       before_send: (event) => {
         if (event) event.properties = sanitizeAnalyticsProperties(event.properties);
         return event;
