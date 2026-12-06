@@ -56,3 +56,16 @@ both fixture stores commit before navigation, validation-failure clicks are stil
 tested directly, and stage/history controls are checked after rendering. The full
 gate and configured SDK browser test are rerun; final local and Linux CI execution
 evidence is recorded in PR #3.
+
+Run 47635940468 then passed all 57 Linux scenario tests without the prior failures,
+and exposed the previously skipped configured analytics test. Its downloaded trace
+shows PostHog's bot-filter warning and no ingestion POST: Linux headless Chromium
+advertises its identity in User-Agent Client Hints as well as webdriver. The browser
+fixture now omits Client Hints, alongside its existing non-bot UA/webdriver fixture;
+production SDK bot filtering is unchanged.
+
+The full local Chrome run passed 55 scenarios and found only two PDF-test false
+positives: built-in chrome:// and chrome-extension:// PDF viewer resources were
+counted as external network requests. The assertion now checks actual HTTP(S)
+requests; both PDF scenarios pass after correction. The final pushed revision is
+verified by the complete Linux gate and configured analytics step.

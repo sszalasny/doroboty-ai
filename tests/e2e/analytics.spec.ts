@@ -16,6 +16,8 @@ test("configured PostHog captures hash navigation and masks browser interaction 
   );
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "webdriver", { get: () => false });
+    // Linux headless Chromium also advertises its bot identity through Client Hints.
+    Object.defineProperty(navigator, "userAgentData", { get: () => undefined });
   });
   const events: { event: string; properties: Record<string, unknown> }[] = [];
   await page.route(
