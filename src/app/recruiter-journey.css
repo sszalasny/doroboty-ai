@@ -187,6 +187,9 @@ body:has(.recruiter-drawer) [data-slot="dialog-overlay"] {
   max-width: 100vw;
   height: 100dvh;
   max-height: 100dvh;
+  /* Reset the shared dialog centering even when production CSS folds translate: none. */
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
   transform: none;
   translate: none;
   display: flex;

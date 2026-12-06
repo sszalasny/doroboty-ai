@@ -54,11 +54,11 @@ function demoProject() {
   };
 }
 
-for (const width of [1280, 390])
+for (const width of [1790, 1280, 390])
   test(`recruiter table filters actual attachments and drawer preserves focus at ${width}px`, async ({
     page,
   }) => {
-    await page.setViewportSize({ width, height: 900 });
+    await page.setViewportSize({ width, height: 720 });
     const scenario = initialState();
     scenario.activePersonId = "employer-brightlabs";
     const original = scenario.applications[0];
@@ -98,6 +98,23 @@ for (const width of [1280, 390])
     await trigger.click();
     const drawer = page.getByRole("dialog", { name: "Anna Kowalska" });
     await expect(drawer).toContainText(demoProject().own);
+    const previewProgress = drawer.getByRole("region", { name: "Etapy aplikacji" });
+    await expect(previewProgress).toBeVisible();
+    await expect(previewProgress.getByRole("listitem")).toHaveCount(6);
+    await expect(previewProgress.locator('[aria-current="step"]')).toContainText("Zgłoszenie");
+    // Visibility alone allows a partly off-screen popup; assert the full drawer geometry.
+    const bounds = await drawer.boundingBox();
+    expect(bounds).not.toBeNull();
+    expect(bounds!.x).toBeGreaterThanOrEqual(-1);
+    expect(bounds!.y).toBeGreaterThanOrEqual(-1);
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width + 1);
+    expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(721);
+    expect(bounds!.x + bounds!.width).toBeCloseTo(width, 0);
+    await expect(drawer.getByRole("heading", { name: "Anna Kowalska" })).toBeInViewport();
+    await expect(drawer.getByRole("button", { name: "Zamknij", exact: true })).toBeInViewport();
+    await expect(
+      drawer.getByRole("link", { name: "Przejdź do pełnej aplikacji" }),
+    ).toBeInViewport();
     await drawer.getByRole("button", { name: "Otwórz CV", exact: true }).click();
     await expect(drawer.getByRole("region", { name: "CV kandydata" })).toBeVisible();
     await page.keyboard.press("Escape");
@@ -107,10 +124,12 @@ for (const width of [1280, 390])
     await trigger.click();
     await drawer.getByRole("link", { name: "Przejdź do pełnej aplikacji" }).click();
     await expect(page.getByRole("tab", { name: "Wkład w projekt", exact: true })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Etapy aplikacji" })).toBeVisible();
     await page
       .getByRole("button", { name: "Dodaj pytanie: Co kandydat zrobił samodzielnie" })
       .click();
     await expect(page.locator("#cf-questions")).toBeFocused();
+    await expect(page.getByRole("region", { name: "Etapy aplikacji" })).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Decyzja rekrutera", exact: true }),
     ).toBeVisible();
