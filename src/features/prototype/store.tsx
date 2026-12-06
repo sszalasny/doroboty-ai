@@ -1,6 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { usePostHog } from "@posthog/react";
-import { currentPerson, initialState, transition, type Action, type State } from "./model";
+import { initialState, transition, type Action, type State } from "./model";
 import { parseState, readState, saveState, STORAGE_KEY, type StoragePort } from "./storage";
 import { readStateWithAnnaDemo } from "./anna-demo";
 import { mergeSharedState, restoreTabPerson, TAB_PERSON_KEY } from "./shared-state";
@@ -179,40 +178,9 @@ function useStore() {
 type Store = ReturnType<typeof useStore>;
 const Context = createContext<Store | null>(null);
 
-function PostHogIdentity() {
-  const { state } = usePrototype();
-  const posthog = usePostHog();
-  const identifiedPersonId = useRef<string | null>(null);
-  const person = currentPerson(state);
-  const personId = person?.id;
-  const personName = person?.name;
-  const personRole = person?.role;
-
-  useEffect(() => {
-    if (!personId) {
-      if (identifiedPersonId.current) posthog?.reset();
-      identifiedPersonId.current = null;
-      return;
-    }
-
-    if (identifiedPersonId.current === personId) return;
-    if (identifiedPersonId.current) posthog?.reset();
-
-    posthog?.identify(personId, { name: personName, role: personRole });
-    identifiedPersonId.current = personId;
-  }, [personId, personName, personRole, posthog]);
-
-  return null;
-}
-
 export function PrototypeProvider({ children }: { children: ReactNode }) {
   const store = useStore();
-  return (
-    <Context.Provider value={store}>
-      <PostHogIdentity />
-      {children}
-    </Context.Provider>
-  );
+  return <Context.Provider value={store}>{children}</Context.Provider>;
 }
 export function usePrototype() {
   const store = useContext(Context);

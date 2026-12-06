@@ -27,6 +27,12 @@ project ingestion host: `https://eu.i.posthog.com` for EU or
 `https://us.i.posthog.com` for US. Both values are required; otherwise analytics
 does not initialize and the app works locally as before.
 
+The wizard's `VITE_PUBLIC_POSTHOG_PROJECT_TOKEN` and `VITE_PUBLIC_POSTHOG_HOST`
+names are accepted as fallbacks. `VITE_POSTHOG_KEY` and `VITE_POSTHOG_HOST` take
+precedence. React hooks and browser capture use the same SDK client and one
+initialization; the wizard's custom business events remain available without
+identifying shared prototype personas.
+
 For Vercel, add both variables in the project's Environment Variables for the
 intended deployment environments, then rebuild/redeploy. Vite embeds these public
 values at build time; changing variables alone does not update an existing build.

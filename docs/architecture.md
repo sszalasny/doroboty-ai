@@ -28,11 +28,16 @@ Reload discards diagnostics. See [release and recovery](RELEASE.md).
 ## Optional browser analytics
 
 When both public `VITE_POSTHOG_KEY` and `VITE_POSTHOG_HOST` build variables are
-configured, main.tsx asynchronously loads the PostHog SDK outside React. The
+configured, main.tsx asynchronously initializes PostHog outside React. The
 analytics feature tracks initial/hash-route pageviews and masked browser
-interactions. It strips URL queries, disables replay/error collection/surveys and
+interactions. AnalyticsRouteTracker bridges React Router pathname changes to the
+deduplicated capture listener; native hash navigation remains supported.
+It strips URL queries, disables replay/error collection/surveys and
 never receives scenario state. Anonymous identity is memory-only. Without the
-variables the SDK is not loaded. Local recovery diagnostics remain independent.
+variables the SDK is not initialized. Wizard React hooks use the same client for
+custom events, without identifying synthetic personas. The wizard's
+VITE_PUBLIC_POSTHOG_* variables are accepted as configuration fallbacks.
+Local recovery diagnostics remain independent.
 See [setup](../README.md#optional-posthog-browser-analytics).
 
 ## Evidence and distribution

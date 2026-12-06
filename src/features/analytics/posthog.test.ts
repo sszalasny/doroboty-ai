@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PostHogConfig } from "posthog-js";
 import { installBrowserAnalytics, sanitizeAnalyticsProperties } from "./posthog";
+import { ANALYTICS_ROUTE_CHANGE } from "./route-events";
 
 const sdk = vi.hoisted(() => ({ init: vi.fn(), capture: vi.fn() }));
 vi.mock("posthog-js", () => ({ default: sdk }));
@@ -37,6 +38,7 @@ describe("browser analytics boundaries", () => {
     target.dispatchEvent(new Event("hashchange"));
     expect(sdk.capture).toHaveBeenCalledTimes(1);
     target.location.href = "https://example.test/#/app/profil";
+    target.dispatchEvent(new Event(ANALYTICS_ROUTE_CHANGE));
     target.dispatchEvent(new Event("hashchange"));
     expect(sdk.capture).toHaveBeenCalledTimes(2);
     expect(sdk.capture).toHaveBeenLastCalledWith("$pageview", {
@@ -45,6 +47,7 @@ describe("browser analytics boundaries", () => {
     stop();
     target.location.href = "https://example.test/#/app";
     target.dispatchEvent(new Event("hashchange"));
+    target.dispatchEvent(new Event(ANALYTICS_ROUTE_CHANGE));
     expect(sdk.capture).toHaveBeenCalledTimes(2);
     const config = sdk.init.mock.calls[0][1];
     expect(config).toMatchObject({

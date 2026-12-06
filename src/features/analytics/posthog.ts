@@ -1,5 +1,6 @@
 import posthog from "posthog-js";
 import type { Properties } from "posthog-js";
+import { ANALYTICS_ROUTE_CHANGE } from "./route-events";
 
 // Hash routes identify screens; URL queries can contain private search text.
 export function sanitizeAnalyticsUrl(value: string): string {
@@ -74,7 +75,11 @@ export function installBrowserAnalytics(
       loaded: capturePage,
     });
     target.addEventListener("hashchange", capturePage);
-    return () => target.removeEventListener("hashchange", capturePage);
+    target.addEventListener(ANALYTICS_ROUTE_CHANGE, capturePage);
+    return () => {
+      target.removeEventListener("hashchange", capturePage);
+      target.removeEventListener(ANALYTICS_ROUTE_CHANGE, capturePage);
+    };
   } catch {
     return () => {};
   }

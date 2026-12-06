@@ -10,7 +10,10 @@ test.use({
 test("configured PostHog captures hash navigation and masks browser interaction payloads", async ({
   page,
 }) => {
-  test.skip(!process.env.VITE_POSTHOG_KEY, "Requires a build with PostHog configured.");
+  test.skip(
+    !process.env.VITE_POSTHOG_KEY && !process.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN,
+    "Requires a build with PostHog configured.",
+  );
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "webdriver", { get: () => false });
   });
@@ -53,7 +56,21 @@ test("configured PostHog captures hash navigation and masks browser interaction 
   const origin = new URL(page.url()).origin;
   expect(views[0].properties.$current_url).toBe(`${origin}/#/oferty`);
   expect(views[1].properties.$current_url).toBe(`${origin}/#/metodologia`);
+
+  // The merged wizard's React hooks share this client, without identifying personas.
+  await page.goto("/#/auth/sign-in");
+  await page.getByRole("button", { name: "Wejdź jako Anna Kowalska", exact: true }).click();
+  await expect(page).toHaveURL(/#\/app$/);
+  await expect
+    .poll(() =>
+      events.some(
+        (event) =>
+          event.event === "$pageview" && event.properties.$current_url === `${origin}/#/app`,
+      ),
+    )
+    .toBe(true);
+  expect(events.some((event) => event.event === "$identify")).toBe(false);
   expect(JSON.stringify(events)).not.toMatch(
-    /private-search-marker|private-button-marker|private-attribute-marker/,
+    /private-search-marker|private-button-marker|private-attribute-marker|Anna Kowalska/,
   );
 });
