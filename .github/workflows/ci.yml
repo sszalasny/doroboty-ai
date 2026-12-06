@@ -20,7 +20,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm exec playwright install --with-deps chromium
+      - run: npm exec -- playwright install --with-deps chromium
       - run: ./scripts/verify
       - run: npm run package:participant -- /tmp/doroboty-participant
       - name: Verify configured browser analytics

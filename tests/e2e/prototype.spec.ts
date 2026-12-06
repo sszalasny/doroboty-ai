@@ -6,17 +6,41 @@ import { STORAGE_KEY } from "../../src/features/prototype/storage";
 import { TAB_PERSON_KEY } from "../../src/features/prototype/shared-state";
 import { WRITE_LOCK } from "../../src/features/prototype/write-queue";
 import { readFile } from "node:fs/promises";
+async function waitForSave(page: Page) {
+  await expect(page.locator("[aria-busy]")).toHaveAttribute("aria-busy", "false");
+}
 async function seedScenario(page: Page, scenario: { activePersonId: string | null }) {
+  await waitForSave(page);
   await page.evaluate(
-    ({ key, tabKey, raw, person }) => {
-      localStorage.setItem(key, raw);
-      sessionStorage.setItem(tabKey, person ?? "none");
+    async ({ key, tabKey, raw, person, lock }) => {
+      // Fixtures must replace both copies, including an already-created database.
+      await navigator.locks.request(lock, async () => {
+        const database = await new Promise<IDBDatabase>((resolve, reject) => {
+          const request = indexedDB.open(`${key}.coordination`, 1);
+          request.onupgradeneeded = () => request.result.createObjectStore("scenario");
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+        try {
+          await new Promise<void>((resolve, reject) => {
+            const transaction = database.transaction("scenario", "readwrite");
+            transaction.objectStore("scenario").put(raw, key);
+            transaction.oncomplete = () => resolve();
+            transaction.onabort = () => reject(transaction.error);
+          });
+          localStorage.setItem(key, raw);
+          sessionStorage.setItem(tabKey, person ?? "none");
+        } finally {
+          database.close();
+        }
+      });
     },
     {
       key: STORAGE_KEY,
       tabKey: TAB_PERSON_KEY,
       raw: JSON.stringify(scenario),
       person: scenario.activePersonId,
+      lock: WRITE_LOCK,
     },
   );
 }
@@ -24,21 +48,43 @@ async function choose(page: Page, name: string) {
   await page.goto("/#/auth/sign-in");
   await page.getByRole("button", { name: `Wejdź jako ${name}`, exact: true }).click();
   await expect(page).toHaveURL(/#\/app(?:\/oferty|\/case)?$/);
+  await waitForSave(page);
 }
 async function reviewMode(page: Page) {
+  await expect(page.locator(".recruiter-detail")).toBeVisible();
   const back = page.getByRole("button", { name: "Wróć do aplikacji", exact: true });
-  if (await back.isVisible()) await back.click();
+  await expect(
+    page.getByRole("button", { name: /^(Wróć do aplikacji|Przejdź do oceny|Wróć do opisu)$/ }),
+  ).toBeVisible();
+  if (await back.isVisible()) {
+    await back.click();
+    await expect(back).not.toBeVisible();
+  }
   const open = page.getByRole("button", { name: "Przejdź do oceny", exact: true });
   if (await open.isVisible()) await open.click();
+  await expect(page.locator(".recruiter-review-layout")).toBeVisible();
 }
 async function openHistory(page: Page) {
+  await waitForSave(page);
+  await expect(page.locator(".recruiter-detail")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /^(Historia procesu|Wróć do aplikacji)$/ }),
+  ).toBeVisible();
   const button = page.getByRole("button", { name: "Historia procesu", exact: true });
   if (await button.isVisible()) await button.click();
+  await expect(page.locator(".recruiter-history")).toBeVisible();
 }
 async function decide(page: Page, label: string) {
   await reviewMode(page);
   await page.getByRole("combobox", { name: "Kolejny etap", exact: true }).selectOption({ label });
   await page.getByRole("button", { name: "Zapisz decyzję", exact: true }).click();
+  await waitForSave(page);
+  await expect(page.locator(".record-stage")).toContainText(label);
+}
+async function submitApplication(page: Page) {
+  await page.getByRole("button", { name: "Wyślij aplikację", exact: true }).click();
+  await expect(page).toHaveURL(/#\/app\/aplikacje\?wyslano=1$/);
+  await waitForSave(page);
 }
 function demoProject() {
   return {
@@ -170,8 +216,59 @@ async function application(page: Page) {
   await page
     .getByRole("checkbox", { name: "Zatwierdzam treść i przesłanie aplikacji", exact: true })
     .check();
-  await page.getByRole("button", { name: "Wyślij aplikację", exact: true }).click();
+  await submitApplication(page);
 }
+
+test("submission waits for the write lock and is durable before leaving the form", async ({
+  page,
+  context,
+}) => {
+  await choose(page, "Anna Kowalska");
+  await page.goto("/#/aplikuj/ai-product-manager");
+  await completeProject(page);
+  await page
+    .getByLabel("Dlaczego pasujesz do tej roli?")
+    .fill("Przeprowadziłam badania i wdrożyłam automatyzację obsługi zgłoszeń.");
+  await page
+    .getByRole("checkbox", {
+      name: "Zatwierdzam treść i przesłanie aplikacji",
+      exact: true,
+    })
+    .check();
+  const blocker = await context.newPage();
+  await blocker.goto("/");
+  await blocker.evaluate(
+    (name) =>
+      new Promise<void>((ready) => {
+        void navigator.locks.request(name, async () => {
+          ready();
+          await new Promise(() => {});
+        });
+      }),
+    WRITE_LOCK,
+  );
+  const submitted = submitApplication(page);
+  try {
+    await expect(page.locator("[aria-busy]")).toHaveAttribute("aria-busy", "true");
+    await expect(page).toHaveURL(/#\/aplikuj\/ai-product-manager$/);
+    expect(
+      await page.evaluate(
+        (key) =>
+          JSON.parse(localStorage.getItem(key)!).applications.some(
+            (record: { candidateId: string }) => record.candidateId === "candidate-anna",
+          ),
+        STORAGE_KEY,
+      ),
+    ).toBe(false);
+  } finally {
+    await blocker.close();
+    await submitted;
+  }
+  await page.reload();
+  await expect(page.locator(".candidate-project-list-preview")).toContainText(
+    "Przeprowadziłam badania i opisałam potrzeby użytkowników.",
+  );
+});
 
 for (const [name, filename] of [
   ["Anna Kowalska", "anna-kowalska-cv-v1.pdf"],
@@ -201,6 +298,7 @@ for (const [name, filename] of [
     expect(await readFile((await download.path())!)).toEqual(bytes);
     await page.getByLabel("Imię i nazwisko").fill(`Zmieniony profil ${name}`);
     await page.getByRole("button", { name: "Zapisz profil", exact: true }).click();
+    await expect(page.getByRole("status")).toContainText("Profil został zapisany");
     await page.reload();
     await expect(downloadLink).toHaveAttribute("href", href!);
     await page.setViewportSize({ width: 375, height: 812 });
@@ -222,7 +320,7 @@ for (const [name, filename] of [
       .getByLabel("Dlaczego pasujesz do tej roli?")
       .fill("Mam doświadczenie w rozwoju produktów i automatyzacji obsługi zgłoszeń.");
     await page.getByRole("checkbox").check();
-    await page.getByRole("button", { name: "Wyślij aplikację", exact: true }).click();
+    await submitApplication(page);
     await page.getByRole("link", { name: "AI Operations Specialist", exact: true }).click();
     await page.getByRole("tab", { name: "CV", exact: true }).click();
     await expect(downloadLink).toHaveAttribute("href", href!);
@@ -292,7 +390,7 @@ test("published job → saved offer/draft → submitted application → employer
   await page.reload();
   await expect(answer).toHaveValue(draftAnswer);
   await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Wyślij aplikację", exact: true }).click();
+  await submitApplication(page);
   await expect(page.getByText("Zapisano aplikację w prototypie.", { exact: false })).toBeVisible();
   await page.reload();
   await page.getByRole("link", { name: "Product Designer do automatyzacji", exact: true }).click();
@@ -343,6 +441,8 @@ test("candidate withdrawal is confirmed and terminal", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Wycofaj aplikację", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Wycofaj aplikację", exact: true }).click();
   await page.getByRole("button", { name: "Potwierdź wycofanie", exact: true }).click();
+  await waitForSave(page);
+  await expect(page.locator(".record-stage")).toHaveText("Wycofana");
   await page.reload();
   await expect(page.locator(".record-stage")).toHaveText("Wycofana");
 });
@@ -351,6 +451,7 @@ test("profile changes do not rewrite a submitted application snapshot", async ({
   await page.goto("/#/app/profil");
   await page.getByLabel("Imię i nazwisko").fill("Nowa Anna");
   await page.getByRole("button", { name: "Zapisz profil", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Profil został zapisany");
   await page.goto("/#/app/aplikacje");
   await page.getByRole("link", { name: "AI Product Manager", exact: true }).click();
   await expect(page.locator("main")).toContainText("Anna Kowalska");
@@ -387,6 +488,8 @@ test("invalid import preserves state, valid import replaces state, reset asks fo
   await expect(page.getByText("Zaimportowana Anna", { exact: true }).first()).toBeVisible();
   await page.getByRole("button", { name: "Resetuj scenariusz", exact: true }).click();
   await page.getByRole("button", { name: "Resetuj", exact: true }).click();
+  await waitForSave(page);
+  await expect(page.getByRole("dialog")).not.toBeVisible();
   expect(
     await page.evaluate(
       (key) => JSON.parse(localStorage.getItem(key)!).activePersonId,
@@ -560,7 +663,7 @@ test("application wizard validates project, short answers and fresh approval", a
   await page.getByRole("button", { name: "Wyślij aplikację", exact: true }).click();
   await expect(approval).toBeFocused();
   await approval.check();
-  await page.getByRole("button", { name: "Wyślij aplikację", exact: true }).click();
+  await submitApplication(page);
   await expect(page).toHaveURL(/aplikacje\?wyslano=1/);
 });
 
@@ -586,12 +689,14 @@ for (const width of [1440, 375])
     await expect(page.locator("main")).not.toContainText(draft.notes);
     await expect(page.locator("main")).not.toContainText(draft.generated);
     await page.getByRole("button", { name: "Zapisz szkic", exact: true }).click();
+    await expect(page.getByRole("status")).toHaveText("Szkic zapisany w bieżącym scenariuszu.");
+    await waitForSave(page);
     await page.reload();
     await expect(page.getByLabel("Dlaczego pasujesz do tej roli?")).toHaveValue(draft.answer);
     await page
       .getByRole("checkbox", { name: "Zatwierdzam treść i przesłanie aplikacji", exact: true })
       .check();
-    await page.getByRole("button", { name: "Wyślij aplikację", exact: true }).click();
+    await submitApplication(page);
     const record = await page.evaluate(
       (key) => JSON.parse(localStorage.getItem(key)!).applications.at(-1),
       STORAGE_KEY,
@@ -620,6 +725,7 @@ test("legacy dark preference keeps scenario data and renders the light interface
   await expect(page.locator("html")).not.toHaveClass(/dark/);
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(246, 247, 252)");
   await page.getByRole("button", { name: "Zapisz profil", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Profil został zapisany");
   expect(
     await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).theme, STORAGE_KEY),
   ).toBeUndefined();
@@ -938,6 +1044,8 @@ for (const width of [1280, 390])
       .getByLabel("Dlaczego pasujesz do tej roli?")
       .fill("Prowadziłam badania i wdrożenie automatyzacji obsługi zgłoszeń.");
     await page.getByRole("button", { name: "Zapisz szkic", exact: true }).click();
+    await expect(page.getByRole("status")).toHaveText("Szkic zapisany w bieżącym scenariuszu.");
+    await waitForSave(page);
     await page.reload();
     await expect(
       page.getByRole("heading", { name: "Sprawdź swój wkład przed wysłaniem", exact: true }),
@@ -963,7 +1071,7 @@ for (const width of [1280, 390])
       .include(".candidate-project-page")
       .analyze();
     expect(accessibility.violations).toEqual([]);
-    await page.getByRole("button", { name: "Wyślij aplikację", exact: true }).click();
+    await submitApplication(page);
     await expect(page.locator(".candidate-project-list-preview")).toContainText(
       "Samodzielnie przeprowadziłam badania",
     );
@@ -1168,6 +1276,8 @@ for (const width of [1280, 390])
       await page.locator("#cf-observations").fill(observations);
       await page.locator("#cf-questions").fill(questions);
       await page.getByRole("button", { name: "Zapisz samą notatkę", exact: true }).click();
+      await expect(page.getByRole("status")).toHaveText("Zapisano notatkę bez zmiany etapu.");
+      await waitForSave(page);
       await page.reload();
       await expect(page.locator("#cf-observations")).toHaveValue(observations);
       await expect(page.locator("#cf-questions")).toHaveValue(questions);
@@ -1303,6 +1413,7 @@ for (const width of [1280, 390])
         .selectOption("hired");
       await page.getByRole("textbox", { name: "Powód zmiany", exact: true }).fill(reason);
       await page.getByRole("button", { name: "Zapisz zmianę decyzji", exact: true }).click();
+      await waitForSave(page);
       await expect(page.locator(".record-stage")).toContainText("Przyjęcie do pracy");
       await openHistory(page);
       await expect(page.locator(".recruiter-history")).toContainText(reason);
@@ -1318,12 +1429,16 @@ for (const width of [1280, 390])
         .getByRole("textbox", { name: "Powód zmiany", exact: true })
         .fill("Ponowny przegląd od pierwszego etapu.");
       await page.getByRole("button", { name: "Zapisz zmianę decyzji", exact: true }).click();
+      await waitForSave(page);
       await expect(page.locator(".record-stage")).toContainText("Etap 1/6");
       await openHistory(page);
       await expect(page.locator(".recruiter-history")).toContainText(reason);
       await expect(page.locator('.application-progress li[data-state="complete"]')).toHaveCount(0);
       await page.getByRole("button", { name: "Wróć do aplikacji", exact: true }).click();
       await page.getByRole("combobox", { name: "Działanie", exact: true }).selectOption("close");
+      await expect(page.getByRole("combobox", { name: "Działanie", exact: true })).toHaveValue(
+        "close",
+      );
       await expect(page.locator('#process-outcome option[value="hired"]')).toHaveJSProperty(
         "disabled",
         true,
