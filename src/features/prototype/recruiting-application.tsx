@@ -356,9 +356,9 @@ export function RecruitingApplication({ application }: { application: Applicatio
           )}
         </div>
       </header>
+      <ApplicationProgress stage={application.stage} history={application.events} />
       {mode === "history" ? (
         <>
-          <ApplicationProgress stage={application.stage} history={application.events} />
           <div className="recruiter-history-layout">
             <section className="recruiter-history" aria-labelledby="recruiter-history-title">
               <h2 id="recruiter-history-title">Historia procesu</h2>

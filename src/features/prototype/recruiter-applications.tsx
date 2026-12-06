@@ -25,6 +25,7 @@ import { CvAttachment } from "./cv-attachment";
 import { usePrototype } from "./store";
 import { currentPerson, stageLabels, type Application } from "./model";
 import { applicationStageLabel } from "./application-stage";
+import { ApplicationProgress } from "./application-progress";
 
 function ProjectPresence({ application }: { application: Application }) {
   return application.project ? (
@@ -61,6 +62,7 @@ function ApplicationPreview({ application }: { application: Application }) {
           </div>
         </div>
         <div className="recruiter-drawer-body">
+          <ApplicationProgress stage={application.stage} history={application.events} />
           {project ? (
             <section className="recruiter-preview-project">
               <h3>
