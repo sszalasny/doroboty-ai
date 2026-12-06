@@ -316,7 +316,7 @@
   --gui-neutral-4: #e7e5ef;
   --gui-neutral-5: #d2ccdf;
   --gui-neutral-6: #a29bb1;
-  --gui-neutral-7: #777387;
+  --gui-neutral-7: #6b6381;
   --gui-neutral-8: #625e78;
   --gui-neutral-9: #3f3a5a;
   --gui-neutral-10: #130b43;
@@ -327,7 +327,9 @@
   --gui-surface: #ffffff;
   --gui-surface-muted: #f6f7fc;
   --gui-text: #130b43;
-  --gui-text-muted: #777387;
+  --gui-text-muted: #6b6381;
+  --gui-error: #b42318;
+  --gui-destructive-text: #ffffff;
   --gui-text-muted-accessible: #625e78;
   --gui-edge: #e7e5ef;
   --gui-accent: #604fcd;

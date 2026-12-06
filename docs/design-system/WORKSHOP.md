@@ -6,8 +6,9 @@ The user selected this direction and hero B in System Weaver and explicitly requ
 
 ## Visual roles
 
-- Canvas #F6F7FC; white panels; headings #130B43; body #3F3A5A; muted #777387.
+- Canvas #F6F7FC; white panels; headings #130B43; body #3F3A5A; muted text #6B6381 (contrast correction for small text on the canvas and panels).
 - Primary/link #604FCD, hover #4D3DB5, selected surface #EFECFF, border #E7E5EF.
+- Destructive actions use #B42318 with white text, preserving readable contrast in reset/withdrawal confirmations.
 - Poppins when locally available, otherwise Segoe UI/sans-serif. No runtime font dependency.
 - Panels 12–16px radius, controls 8px, restrained borders and soft shadows.
 - Hero B: centered white surface, headline “Praca z AI to więcej niż kod.”, purple underlined “kod”, integrated keyword/location search. Homepage uses the minimal variant: no Build / Apply / Lead eyebrow, prototype/free-profile notes, job-title shortcuts or supporting footnote. Keep category navigation outside the hero. Below featured offers, show a restrained Match Score explanation without fabricated results or employment promises. No people art or floating decorative cards.

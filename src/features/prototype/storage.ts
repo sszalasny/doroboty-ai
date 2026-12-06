@@ -1,4 +1,5 @@
 import { initialState, stateSchema, type State } from "./model";
+import { recordDiagnostic } from "./diagnostics";
 export const STORAGE_KEY = "doroboty.prototype.v1";
 export const MAX_IMPORT_BYTES = 2_000_000;
 export interface StoragePort {
@@ -38,6 +39,7 @@ export function readState(storage: StoragePort | null) {
       original: null,
     };
   } catch {
+    recordDiagnostic("storage");
     return {
       state: initialState(),
       issue:
@@ -58,6 +60,7 @@ export function saveState(storage: StoragePort | null, state: State) {
   try {
     storage.setItem(STORAGE_KEY, raw);
   } catch {
+    recordDiagnostic("storage");
     throw new Error(
       "Nie udało się zapisać zmian w przeglądarce. Wyeksportuj dane przed zamknięciem strony.",
     );

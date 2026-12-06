@@ -17,6 +17,7 @@ export function RecruiterProcessPanel({
   candidateFeedback,
   onCandidateFeedback,
   onSendCandidateFeedback,
+  saving,
 }: {
   stage: Stage;
   feedback: string;
@@ -29,6 +30,7 @@ export function RecruiterProcessPanel({
   candidateFeedback: string;
   onCandidateFeedback: (value: string) => void;
   onSendCandidateFeedback: () => void;
+  saving: boolean;
 }) {
   const available = nextStages[stage];
   const following: Stage[] = available.filter((item) => item !== "hired" && item !== "rejected");
@@ -71,13 +73,18 @@ export function RecruiterProcessPanel({
         Notatka wewnętrzna. Kandydat jej nie widzi.
       </p>
       <CandidateFeedbackComposer
+        saving={saving}
         value={candidateFeedback}
         onChange={onCandidateFeedback}
         onSend={onSendCandidateFeedback}
       />
       {editable ? (
         <>
-          <Button variant="outline" disabled={feedback === savedFeedback} onClick={onSaveFeedback}>
+          <Button
+            variant="outline"
+            disabled={saving || feedback === savedFeedback}
+            onClick={onSaveFeedback}
+          >
             <Save aria-hidden="true" />
             Zapisz feedback
           </Button>
@@ -115,7 +122,7 @@ export function RecruiterProcessPanel({
                   Przyjęcie do pracy jest dostępne po pierwszej rozmowie.
                 </p>
               )}
-              <Button onClick={() => onDecision(outcome)}>
+              <Button disabled={saving} onClick={() => onDecision(outcome)}>
                 {outcome === "hired" ? <Check aria-hidden="true" /> : <X aria-hidden="true" />}
                 Zapisz zakończenie
               </Button>
@@ -136,7 +143,9 @@ export function RecruiterProcessPanel({
                   ))}
                 </select>
               </label>
-              <Button onClick={() => onDecision(target)}>Zapisz etap</Button>
+              <Button disabled={saving} onClick={() => onDecision(target)}>
+                Zapisz etap
+              </Button>
             </>
           )}
           <p className="recruiter-panel-footnote">
@@ -158,7 +167,7 @@ export function RecruiterProcessPanel({
       {!!revisionTargets.length && (
         <>
           {!revising ? (
-            <Button variant="outline" onClick={() => setRevising(true)}>
+            <Button variant="outline" disabled={saving} onClick={() => setRevising(true)}>
               Zmień decyzję
             </Button>
           ) : (
@@ -190,7 +199,7 @@ export function RecruiterProcessPanel({
               </label>
               <p className="record-caption">Poprzednia decyzja i notatki pozostaną w historii.</p>
               <Button
-                disabled={reason.trim().length < 3}
+                disabled={saving || reason.trim().length < 3}
                 onClick={() => onRevise(revision, reason)}
               >
                 Zapisz zmianę decyzji

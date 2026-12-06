@@ -3,10 +3,27 @@ import AxeBuilder from "@axe-core/playwright";
 import { emptyProject } from "../../src/features/prototype/candidate-project";
 import { initialState, stateSchema, transition } from "../../src/features/prototype/model";
 import { STORAGE_KEY } from "../../src/features/prototype/storage";
+import { TAB_PERSON_KEY } from "../../src/features/prototype/shared-state";
+import { WRITE_LOCK } from "../../src/features/prototype/write-queue";
 import { readFile } from "node:fs/promises";
+async function seedScenario(page: Page, scenario: { activePersonId: string | null }) {
+  await page.evaluate(
+    ({ key, tabKey, raw, person }) => {
+      localStorage.setItem(key, raw);
+      sessionStorage.setItem(tabKey, person ?? "none");
+    },
+    {
+      key: STORAGE_KEY,
+      tabKey: TAB_PERSON_KEY,
+      raw: JSON.stringify(scenario),
+      person: scenario.activePersonId,
+    },
+  );
+}
 async function choose(page: Page, name: string) {
   await page.goto("/#/auth/sign-in");
   await page.getByRole("button", { name: `Wejdź jako ${name}`, exact: true }).click();
+  await expect(page).toHaveURL(/#\/app(?:\/oferty|\/case)?$/);
 }
 async function reviewMode(page: Page) {
   const back = page.getByRole("button", { name: "Wróć do aplikacji", exact: true });
@@ -63,10 +80,7 @@ for (const width of [1280, 390])
     });
     stateSchema.parse(scenario);
     await page.goto("/");
-    await page.evaluate(({ key, raw }) => localStorage.setItem(key, raw), {
-      key: STORAGE_KEY,
-      raw: JSON.stringify(scenario),
-    });
+    await seedScenario(page, scenario);
     await page.goto("/#/app/kandydaci");
     await page.reload();
     const table = page.getByRole("table");
@@ -237,7 +251,10 @@ test("published job → saved offer/draft → submitted application → employer
   await page.getByLabel("Szukaj ofert", { exact: true }).fill("Product Designer do automatyzacji");
   await page.getByRole("button", { name: "Szukaj", exact: true }).click();
   await page.reload();
-  await page.getByRole("link", { name: "Product Designer do automatyzacji", exact: true }).click();
+  await page
+    .getByRole("article")
+    .getByRole("link", { name: "Product Designer do automatyzacji", exact: true })
+    .click();
   await page.getByRole("button", { name: "Zapisz ofertę", exact: true }).click();
   await page.getByRole("link", { name: "Aplikuj", exact: true }).click();
   await completeProject(page);
@@ -383,6 +400,60 @@ test("storage denial keeps the app usable and offers export", async ({ page }) =
   await page.goto("/#/app/profil");
   await expect(page.getByLabel("Imię i nazwisko")).toHaveValue("Anna Kowalska");
 });
+
+test("diagnostics keep only event categories and the render fallback preserves saved data", async ({
+  page,
+}) => {
+  await choose(page, "Anna Kowalska");
+  const saved = await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY);
+  await page.goto("/#/app/settings");
+  await page.evaluate(() => {
+    window.dispatchEvent(new ErrorEvent("error", { message: "private-diagnostic-probe" }));
+    window.dispatchEvent(new Event("unhandledrejection"));
+  });
+  let downloadReady = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Pobierz diagnostykę", exact: true }).click();
+  let download = await downloadReady;
+  let raw = await readFile((await download.path())!, "utf8");
+  expect(JSON.parse(raw).events.map((event: { kind: string }) => event.kind)).toEqual([
+    "runtime",
+    "promise",
+  ]);
+  expect(raw).not.toContain("private-diagnostic-probe");
+
+  // Fail salary rendering after module initialization, without shipping a fault route.
+  await page.addInitScript(() => {
+    Intl.NumberFormat = new Proxy(Intl.NumberFormat, {
+      construct(target, args) {
+        return new Proxy(Reflect.construct(target, args), {
+          get(object, key) {
+            if (key === "format")
+              return () => {
+                throw new Error("private-render-probe");
+              };
+            return Reflect.get(object, key, object);
+          },
+        });
+      },
+    });
+  });
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Nie udało się wyświetlić strony", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Odśwież stronę", exact: true })).toBeVisible();
+  expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBe(saved);
+  downloadReady = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Pobierz diagnostykę", exact: true }).click();
+  download = await downloadReady;
+  raw = await readFile((await download.path())!, "utf8");
+  expect(JSON.parse(raw).events).toEqual(
+    expect.arrayContaining([expect.objectContaining({ kind: "render" })]),
+  );
+  expect(raw).not.toContain("private-render-probe");
+  await page.setViewportSize({ width: 320, height: 780 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
 test("map, hash deep links and unknown records work without external requests", async ({
   page,
 }) => {
@@ -396,7 +467,7 @@ test("map, hash deep links and unknown records work without external requests", 
     .getByRole("button")
     .first()
     .click();
-  await page.locator(".sw-card-link").first().click();
+  await page.getByRole("link", { name: "Zobacz rolę", exact: true }).click();
   await page.reload();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.screenshot({ path: "artifacts/job-desktop.png", fullPage: true });
@@ -438,7 +509,7 @@ test("core screens have no serious accessibility violations", async ({ page }) =
 test("public home and filters reflow at 320px with no external requests", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Praca dla ludzi");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Praca z AI to więcej");
   await page.screenshot({ path: "artifacts/home-desktop.png", fullPage: true });
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/#/oferty");
@@ -488,10 +559,7 @@ for (const width of [1440, 375])
     };
     legacy.drafts.push(draft);
     await page.goto("/");
-    await page.evaluate(({ key, raw }) => localStorage.setItem(key, raw), {
-      key: STORAGE_KEY,
-      raw: JSON.stringify(legacy),
-    });
+    await seedScenario(page, legacy);
     await page.goto("/#/aplikuj/ai-product-manager");
     await page.reload();
     await completeProject(page);
@@ -524,10 +592,7 @@ test("legacy dark preference keeps scenario data and renders the light interface
   const legacy = { ...initialState(), activePersonId: "candidate-anna", theme: "dark" };
   legacy.people[0].bio = "Zachowaj mój profil";
   await page.goto("/");
-  await page.evaluate(({ key, raw }) => localStorage.setItem(key, raw), {
-    key: STORAGE_KEY,
-    raw: JSON.stringify(legacy),
-  });
+  await seedScenario(page, legacy);
   await page.reload();
   await page.goto("/#/app/profil");
   await expect(page.getByRole("textbox", { name: "O mnie", exact: true })).toHaveValue(
@@ -810,10 +875,7 @@ test("process sheet renders custom snapshots and long content on narrow screens"
   record.answer =
     "Długa polska odpowiedź z wieloma przykładami. ".repeat(60) + "DługiWyraz".repeat(60);
   await page.goto("/");
-  await page.evaluate(({ key, raw }) => localStorage.setItem(key, raw), {
-    key: STORAGE_KEY,
-    raw: JSON.stringify(state),
-  });
+  await seedScenario(page, state);
   await page.reload();
   await choose(page, "Karolina Wiśniewska");
   await page.goto("/#/app/kandydaci/application-example");
@@ -940,10 +1002,7 @@ test("candidate record shares snapshot tabs while excluding employer notes and m
   record.sourceNotes = "Dawna prywatna notatka źródłowa.";
   record.generatedAnswer = "Dawna propozycja, która nie jest zatwierdzoną odpowiedzią.";
   await page.goto("/");
-  await page.evaluate(({ key, raw }) => localStorage.setItem(key, raw), {
-    key: STORAGE_KEY,
-    raw: JSON.stringify(state),
-  });
+  await seedScenario(page, state);
   await page.goto("/#/app/aplikacje/application-example");
   await page.reload();
   await expect(
@@ -1002,10 +1061,7 @@ test("candidate snapshot supports custom CV and long content at desktop and mobi
   record.cv = "Niestandardowa zapisana treść CV.\n" + "DoświadczenieBezSpacji".repeat(70);
   record.answer = "Opis realizowanych projektów i podejmowanych decyzji. ".repeat(40);
   await page.goto("/");
-  await page.evaluate(({ key, raw }) => localStorage.setItem(key, raw), {
-    key: STORAGE_KEY,
-    raw: JSON.stringify(state),
-  });
+  await seedScenario(page, state);
   await page.goto("/#/app/aplikacje/application-example");
   await page.reload();
   await page.getByRole("tab", { name: "CV", exact: true }).click();
@@ -1054,10 +1110,7 @@ for (const width of [1280, 390])
       scenario.activePersonId = "employer-brightlabs";
       scenario.applications[0].project = demoProject();
       await page.goto("/");
-      await page.evaluate(({ key, raw }) => localStorage.setItem(key, raw), {
-        key: STORAGE_KEY,
-        raw: JSON.stringify(scenario),
-      });
+      await seedScenario(page, scenario);
       await page.reload();
       await page.goto("/#/app/kandydaci/application-example");
       await expect(page.getByRole("tab", { name: "Wkład w projekt", exact: true })).toBeVisible();
@@ -1125,10 +1178,7 @@ for (const width of [1280, 390])
       scenario.activePersonId = "employer-brightlabs";
       scenario.applications[0].project = demoProject();
       await page.goto("/");
-      await page.evaluate(({ key, raw }) => localStorage.setItem(key, raw), {
-        key: STORAGE_KEY,
-        raw: JSON.stringify(scenario),
-      });
+      await seedScenario(page, scenario);
       await page.goto("/#/app/kandydaci/application-example");
       await page.reload();
       const feedback = page.getByRole("textbox", { name: "Feedback po rozmowie", exact: true });
@@ -1221,10 +1271,7 @@ for (const width of [1280, 390])
           note: "",
         });
       await page.goto("/");
-      await page.evaluate(({ key, raw }) => localStorage.setItem(key, raw), {
-        key: STORAGE_KEY,
-        raw: JSON.stringify(scenario),
-      });
+      await seedScenario(page, scenario);
       await page.goto("/#/app/kandydaci/application-example");
       await page.reload();
       const reason = "Nowa informacja po rozmowie uzasadnia zmianę wcześniejszej decyzji.";
@@ -1258,7 +1305,10 @@ for (const width of [1280, 390])
       await expect(page.locator('.application-progress li[data-state="complete"]')).toHaveCount(0);
       await page.getByRole("button", { name: "Wróć do aplikacji", exact: true }).click();
       await page.getByRole("combobox", { name: "Działanie", exact: true }).selectOption("close");
-      await expect(page.locator('#process-outcome option[value="hired"]')).toBeDisabled();
+      await expect(page.locator('#process-outcome option[value="hired"]')).toHaveJSProperty(
+        "disabled",
+        true,
+      );
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
       );
@@ -1377,4 +1427,163 @@ test("hiring synchronizes to Anna without reload or persona changes and stays hi
   await page.goto("/#/app");
   await expect(page.getByRole("heading", { name: "Witaj, Anna", exact: true })).toBeVisible();
   await expect(page.locator(".candidate-notifications")).toContainText("Przyjęcie do pracy");
+});
+
+test("near-simultaneous edits in two tabs retain both profiles and each tab persona", async ({
+  page,
+  context,
+}) => {
+  await choose(page, "Anna Kowalska");
+  await page.goto("/#/app/profil");
+  const second = await context.newPage();
+  await choose(second, "Marek Nowak");
+  await second.goto("/#/app/profil");
+  for (let index = 0; index < 12; index++) {
+    await page.getByLabel("Nagłówek zawodowy").fill(`Synthetic Anna edit ${index}`);
+    await second.getByLabel("Nagłówek zawodowy").fill(`Synthetic Marek edit ${index}`);
+    await Promise.all([
+      page.getByRole("button", { name: "Zapisz profil", exact: true }).click(),
+      second.getByRole("button", { name: "Zapisz profil", exact: true }).click(),
+    ]);
+    // Clicking dispatches the handler; wait for both queued writes to finish.
+    await expect
+      .poll(() =>
+        page.evaluate((key) => {
+          const people = JSON.parse(localStorage.getItem(key)!).people;
+          return ["candidate-anna", "candidate-marek"].map(
+            (id) => people.find((person: { id: string }) => person.id === id).headline,
+          );
+        }, STORAGE_KEY),
+      )
+      .toEqual([`Synthetic Anna edit ${index}`, `Synthetic Marek edit ${index}`]);
+  }
+  await Promise.all([page.reload(), second.reload()]);
+  await expect(page.getByLabel("Imię i nazwisko")).toHaveValue("Anna Kowalska");
+  await expect(second.getByLabel("Imię i nazwisko")).toHaveValue("Marek Nowak");
+});
+
+test("a blocked write times out without changing data and a closed tab releases its lock", async ({
+  page,
+  context,
+}) => {
+  await choose(page, "Anna Kowalska");
+  await page.goto("/#/app/profil");
+  const before = await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY);
+  const blocker = await context.newPage();
+  await blocker.goto("/");
+  await blocker.evaluate(
+    (name) =>
+      new Promise<void>((ready) => {
+        void navigator.locks.request(name, async () => {
+          ready();
+          await new Promise(() => {});
+        });
+      }),
+    WRITE_LOCK,
+  );
+  await page.getByLabel("Nagłówek zawodowy").fill("Synthetic queued profile");
+  await page.getByRole("button", { name: "Zapisz profil", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("Ta operacja nie została wykonana", {
+    timeout: 8000,
+  });
+  expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBe(before);
+  await expect(page.getByLabel("Nagłówek zawodowy")).toHaveValue("Synthetic queued profile");
+  await blocker.close();
+  await page.getByRole("button", { name: "Zapisz profil", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Profil został zapisany");
+  await page.reload();
+  await expect(page.getByLabel("Nagłówek zawodowy")).toHaveValue("Synthetic queued profile");
+});
+
+test("unavailable write coordination refuses mutation and does not navigate after persona selection", async ({
+  page,
+}) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "locks", { value: undefined }));
+  await page.goto("/#/auth/sign-in");
+  const before = await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY);
+  await page.getByRole("button", { name: "Wejdź jako Anna Kowalska", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("Bezpieczny zapis jest niedostępny");
+  await expect(page).toHaveURL(/#\/auth\/sign-in$/);
+  expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBe(before);
+});
+
+test("unsaved memory is exported instead of silently overwriting another tab after storage recovers", async ({
+  page,
+  context,
+}) => {
+  await choose(page, "Anna Kowalska");
+  await page.goto("/#/app/profil");
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Object.defineProperty(window, "restoreTestStorage", {
+      value: () => {
+        Storage.prototype.setItem = original;
+      },
+    });
+    Storage.prototype.setItem = () => {
+      throw new Error("Synthetic storage denial");
+    };
+  });
+  await page.getByLabel("Nagłówek zawodowy").fill("Unsaved synthetic Anna");
+  await page.getByRole("button", { name: "Zapisz profil", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Wyeksportuj" })).toBeVisible();
+  const second = await context.newPage();
+  await choose(second, "Marek Nowak");
+  await second.goto("/#/app/profil");
+  await second.getByLabel("Nagłówek zawodowy").fill("Saved synthetic Marek");
+  await second.getByRole("button", { name: "Zapisz profil", exact: true }).click();
+  await expect(second.getByRole("status")).toContainText("Profil został zapisany");
+  const remote = await second.evaluate((key) => localStorage.getItem(key), STORAGE_KEY);
+  await page.evaluate(() =>
+    (window as unknown as Window & { restoreTestStorage: () => void }).restoreTestStorage(),
+  );
+  await page.getByLabel("O mnie").fill("Another unsaved synthetic change");
+  await page.getByRole("button", { name: "Zapisz profil", exact: true }).click();
+  await page.goto("/#/app/settings");
+  const ready = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Eksportuj dane", exact: true }).click();
+  const backup = JSON.parse(await readFile((await (await ready).path())!, "utf8"));
+  expect(
+    backup.people.find((person: { id: string }) => person.id === "candidate-anna").headline,
+  ).toBe("Unsaved synthetic Anna");
+  expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBe(remote);
+  await page.reload();
+  expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBe(remote);
+});
+
+test("an aborted local copy transaction restores the mirror and preserves changes for export", async ({
+  page,
+}) => {
+  await choose(page, "Anna Kowalska");
+  await page.goto("/#/app/profil");
+  const before = await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY);
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException("Synthetic transaction failure", "QuotaExceededError");
+    };
+  });
+  await page.getByLabel("Nagłówek zawodowy").fill("Synthetic uncommitted profile");
+  await page.getByRole("button", { name: "Zapisz profil", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Wyeksportuj" })).toBeVisible();
+  expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBe(before);
+  await page.goto("/#/app/settings");
+  const ready = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Eksportuj dane", exact: true }).click();
+  const snapshot = JSON.parse(await readFile((await (await ready).path())!, "utf8"));
+  expect(
+    snapshot.people.find((person: { id: string }) => person.id === "candidate-anna").headline,
+  ).toBe("Synthetic uncommitted profile");
+  await page.reload();
+  expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBe(before);
+});
+
+test("unavailable local transactions refuse a write without altering the existing scenario", async ({
+  page,
+}) => {
+  await page.addInitScript(() => Object.defineProperty(window, "indexedDB", { value: undefined }));
+  await page.goto("/#/auth/sign-in");
+  const before = await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY);
+  await page.getByRole("button", { name: "Wejdź jako Anna Kowalska", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("Bezpieczna kopia lokalna jest niedostępna");
+  expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBe(before);
 });

@@ -59,7 +59,7 @@ function DecisionNote({ text }: { text: string }) {
   );
 }
 export function RecruitingApplication({ application }: { application: Application }) {
-  const { state, run } = usePrototype();
+  const { state, run, saving } = usePrototype();
   const [params, setParams] = useSearchParams();
   const mode =
     params.get("view") === "history"
@@ -128,7 +128,7 @@ export function RecruitingApplication({ application }: { application: Applicatio
     setError("");
     return result.data;
   }
-  function saveDecision() {
+  async function saveDecision() {
     if (!target) return;
     const started =
       project &&
@@ -139,7 +139,7 @@ export function RecruitingApplication({ application }: { application: Applicatio
     const parsed = started ? validateReview() : undefined;
     if (parsed === null) return;
     if (
-      run({
+      await run({
         type: "stage",
         applicationId: application.id,
         stage: target,
@@ -159,12 +159,13 @@ export function RecruitingApplication({ application }: { application: Applicatio
           : "Zapisano decyzję w prototypie.",
       );
       pendingFocus.current = "status";
+      statusRef.current?.focus();
       setCandidateFeedback("");
     }
   }
-  function saveProcessDecision(stage: Stage) {
+  async function saveProcessDecision(stage: Stage) {
     if (
-      run({
+      await run({
         type: "stage",
         applicationId: application.id,
         stage,
@@ -181,12 +182,13 @@ export function RecruitingApplication({ application }: { application: Applicatio
           : "Zapisano etap i notatkę wewnętrzną w historii procesu.",
       );
       pendingFocus.current = "status";
+      statusRef.current?.focus();
       setCandidateFeedback("");
     }
   }
-  function sendCandidateFeedback() {
+  async function sendCandidateFeedback() {
     if (
-      run({
+      await run({
         type: "candidate_feedback",
         applicationId: application.id,
         feedback: candidateFeedback,
@@ -198,12 +200,13 @@ export function RecruitingApplication({ application }: { application: Applicatio
   }
   const processPanel = (
     <RecruiterProcessPanel
+      saving={saving}
       stage={application.stage}
       feedback={feedback}
       savedFeedback={application.interviewFeedback ?? ""}
       onFeedback={setFeedback}
-      onSaveFeedback={() => {
-        if (run({ type: "interview_feedback", applicationId: application.id, feedback })) {
+      onSaveFeedback={async () => {
+        if (await run({ type: "interview_feedback", applicationId: application.id, feedback })) {
           setFeedback(feedback.trim());
           setNotice("Zapisano feedback bez zmiany etapu.");
         }
@@ -213,9 +216,9 @@ export function RecruitingApplication({ application }: { application: Applicatio
       onCandidateFeedback={setCandidateFeedback}
       onSendCandidateFeedback={sendCandidateFeedback}
       revisionTargets={decisionRevisionTargets(application)}
-      onRevise={(stage, reason) => {
+      onRevise={async (stage, reason) => {
         if (
-          run({
+          await run({
             type: "revise_decision",
             applicationId: application.id,
             stage,
@@ -225,6 +228,7 @@ export function RecruitingApplication({ application }: { application: Applicatio
         ) {
           setNotice("Zmieniono decyzję. Poprzedni zapis pozostaje w historii.");
           pendingFocus.current = "status";
+          statusRef.current?.focus();
           setCandidateFeedback("");
         }
       }}
@@ -517,6 +521,7 @@ export function RecruitingApplication({ application }: { application: Applicatio
                 {applicationStageLabel(application.stage, application.events)}
               </span>
               <CandidateFeedbackComposer
+                saving={saving}
                 value={candidateFeedback}
                 onChange={setCandidateFeedback}
                 onSend={sendCandidateFeedback}
@@ -618,22 +623,23 @@ export function RecruitingApplication({ application }: { application: Applicatio
                       ))}
                     </select>
                   </label>
-                  <Button onClick={saveDecision}>
+                  <Button disabled={saving} onClick={saveDecision}>
                     Zapisz decyzję
                     <ChevronRight aria-hidden="true" />
                   </Button>
                   {project && (
                     <Button
                       variant="outline"
-                      onClick={() => {
+                      disabled={saving}
+                      onClick={async () => {
                         const parsed = validateReview();
                         if (
                           parsed &&
-                          run({
+                          (await run({
                             type: "contribution_review",
                             applicationId: application.id,
                             review: parsed,
-                          })
+                          }))
                         ) {
                           setReview(parsed);
                           setAnnouncement("Zapisano notatkę bez zmiany etapu.");

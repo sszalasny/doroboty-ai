@@ -41,7 +41,7 @@ export function ContributionApplyPage() {
   return <CandidateProjectForm key={`${person.id}:${job.id}`} job={job} person={person} />;
 }
 function CandidateProjectForm({ job, person }: { job: JobWithCompany; person: Person }) {
-  const { state, run } = usePrototype();
+  const { state, run, saving } = usePrototype();
   const draft = state.drafts.find(
     (item) => item.candidateId === person.id && item.jobId === job.id,
   );
@@ -74,8 +74,8 @@ function CandidateProjectForm({ job, person }: { job: JobWithCompany; person: Pe
     setErrors({});
     setMessage("");
   }
-  function save(nextStep = step) {
-    const saved = run({
+  async function save(nextStep = step) {
+    const saved = await run({
       type: "draft",
       jobId: job.id,
       notes: draft?.notes ?? "",
@@ -87,7 +87,7 @@ function CandidateProjectForm({ job, person }: { job: JobWithCompany; person: Pe
     if (saved) setMessage("Szkic zapisany w bieżącym scenariuszu.");
     return saved;
   }
-  function submit(event: FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault();
     if (sent.current) return;
     if (step < 3) {
@@ -100,7 +100,7 @@ function CandidateProjectForm({ job, person }: { job: JobWithCompany; person: Pe
         );
         return;
       }
-      if (save(step + 1)) go(step + 1);
+      if (await save(step + 1)) go(step + 1);
       return;
     }
     const result = candidateProjectSchema.safeParse(project);
@@ -120,7 +120,7 @@ function CandidateProjectForm({ job, person }: { job: JobWithCompany; person: Pe
       return;
     }
     if (
-      run({
+      await run({
         type: "submit",
         jobId: job.id,
         notes: draft?.notes ?? "",
@@ -193,7 +193,12 @@ function CandidateProjectForm({ job, person }: { job: JobWithCompany; person: Pe
             data-state={index === step ? "current" : index < step ? "done" : "next"}
             aria-current={index === step ? "step" : undefined}
           >
-            <Button type="button" variant="ghost" disabled={index > step} onClick={() => go(index)}>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={saving || index > step}
+              onClick={() => go(index)}
+            >
               <span aria-hidden="true">{index < step ? <Check /> : index + 1}</span>
               {label}
             </Button>
@@ -338,16 +343,21 @@ function CandidateProjectForm({ job, person }: { job: JobWithCompany; person: Pe
         <footer className="candidate-project-footer">
           <div>
             {step > 0 && (
-              <Button type="button" variant="outline" onClick={() => go(step - 1)}>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={saving}
+                onClick={() => go(step - 1)}
+              >
                 <ArrowLeft />
                 Wstecz
               </Button>
             )}
-            <Button type="button" variant="ghost" onClick={() => save()}>
+            <Button type="button" variant="ghost" disabled={saving} onClick={() => save()}>
               Zapisz szkic
             </Button>
           </div>
-          <Button type="submit">
+          <Button type="submit" disabled={saving}>
             {step === 3
               ? "Wyślij aplikację"
               : ["Dalej: mój wkład", "Dalej: efekt", "Dalej: sprawdź aplikację"][step]}

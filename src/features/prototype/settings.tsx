@@ -4,6 +4,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { usePrototype } from "./store";
 import { serializeState, MAX_IMPORT_BYTES } from "./storage";
 import { PageTitle } from "./shell";
+import { downloadDiagnostics } from "./diagnostics";
 
 export function downloadText(name: string, text: string, type = "application/json") {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -16,7 +17,7 @@ export function downloadText(name: string, text: string, type = "application/jso
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export function SettingsPage() {
-  const { state, reset, importState, original } = usePrototype();
+  const { state, reset, importState, original, saving } = usePrototype();
   const [pending, setPending] = useState<"reset" | "import" | null>(null);
   const [raw, setRaw] = useState("");
   const [error, setError] = useState("");
@@ -37,11 +38,10 @@ export function SettingsPage() {
       setError("Nie udało się odczytać pliku.");
     }
   }
-  function confirm() {
+  async function confirm() {
     if (pending === "reset") {
-      reset();
-      setMessage("Przywrócono scenariusz początkowy.");
-    } else if (importState(raw)) {
+      if (await reset()) setMessage("Przywrócono scenariusz początkowy.");
+    } else if (await importState(raw)) {
       setMessage("Dane zostały zaimportowane.");
     }
     setPending(null);
@@ -94,6 +94,20 @@ export function SettingsPage() {
         {message && <p role="status">{message}</p>}
       </section>
       <section className="prototype-panel prototype-form mt-6">
+        <h2>Zgłoś problem podczas testu</h2>
+        <p>
+          Przekaż osobie prowadzącej test opis kroków, urządzenia i widocznego problemu. Nie
+          przesyłaj prawdziwych CV, treści formularzy ani eksportu scenariusza.
+        </p>
+        <p>
+          Diagnostyka zawiera wyłącznie kategorie, kody i czas ostatnich 20 zdarzeń z tej karty.
+          Pozostaje w pamięci do odświeżenia strony. Pobranie pliku niczego nie wysyła.
+        </p>
+        <Button variant="outline" onClick={downloadDiagnostics}>
+          Pobierz diagnostykę
+        </Button>
+      </section>
+      <section className="prototype-panel prototype-form mt-6">
         <h2>O prototypie</h2>
         <p>
           Wybór osoby zastępuje logowanie. Propozycje AI, Match Score i podsumowania odtwarzają
@@ -108,7 +122,7 @@ export function SettingsPage() {
         title={pending === "reset" ? "Zresetować scenariusz?" : "Zastąpić dane scenariusza?"}
         description="Ta operacja zastąpi lokalne zmiany. Możesz najpierw wyeksportować dane."
         label={pending === "reset" ? "Resetuj" : "Importuj"}
-        pending={false}
+        pending={saving}
         onConfirm={confirm}
       />
     </>

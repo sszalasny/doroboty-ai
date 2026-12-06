@@ -8,13 +8,22 @@ JSON marketplace/person fixtures → initialState → PrototypeProvider → feat
 
 Candidate source notes, generated draft and approved application are distinct fields. Submission snapshots CV, candidate name, job title, scenario score and summary. Employer stage events are appended, with private-in-the-UI notes. Profile/job edits do not rewrite submitted records.
 
-Storage uses one versioned localStorage key. Import validates schema/version, unique IDs, cross-references and stage history before replacing state. Unreadable/incompatible saves are protected against automatic overwrite; settings can download the original raw save, import a valid file or explicitly reset. Failed/quota-limited persistence leaves the in-memory app usable and offers export. Import/export is capped at 2 MB; no binary CV storage.
+The version-1 JSON remains mirrored under the existing localStorage key. Current-version writes use an IndexedDB read/write transaction containing the latest committed JSON snapshot, avoiding stale per-renderer localStorage views. The first successful write copies an existing valid legacy scenario without changing its JSON schema; import/reset replace both copies. No server database is involved. If the mirror write fails, no new transaction snapshot is committed; if the transaction aborts after a mirror write, the previous committed snapshot is restored where storage remains available and memory is retained for export. Clearing site data removes both stores. Import validates schema/version, unique IDs, cross-references and stage history before replacing state. Unreadable/incompatible saves are protected against automatic overwrite; settings can download the original raw save, import a valid file or explicitly reset. Failed/quota-limited persistence leaves the in-memory app usable and offers export. Import/export is capped at 2 MB; no binary CV storage.
 
 ## Features
 
 src/features/prototype owns model/storage/state and page compositions. src/features/jobs retains reusable presentation/filter/description logic; src/components/ui owns Base UI controls. Keep changes small.
 
-LocalStorage is origin-specific. Reload preserves state; another browser/device/port starts separately. No cross-tab live synchronization is provided; close other tabs before editing/importing. Hash links reference records in the receiving browser, not transferred records.
+LocalStorage is origin-specific. Reload preserves state; another browser/device/port starts separately. Storage/focus/visibility events synchronize shared scenario data; sessionStorage preserves the selected persona per tab. Web Locks serialize each read/transition/write sequence and explicit import/reset across current-version same-origin tabs. Forms await the operation before confirming or navigating. Lock acquisition times out after five seconds; missing coordination refuses mutation. A tab with failed persistence retains its in-memory scenario for export and does not silently flush it over newer shared data when storage recovers. There is no cross-device coordination; close other editing tabs before explicitly replacing the entire scenario with import/reset. Hash links reference records in the receiving browser, not transferred records.
+
+## Local error diagnostics
+
+The root error boundary provides a recovery screen without clearing persisted data.
+Runtime errors, unhandled rejections, rendering failures and storage failures are
+recorded as category, local code and timestamp only. At most 20 events are kept in
+volatile page memory, with no error message, stack, URL, form contents or automatic
+network delivery. Settings and the recovery screen provide a manual JSON download.
+Reload discards diagnostics. See [release and recovery](RELEASE.md).
 
 ## Evidence and distribution
 

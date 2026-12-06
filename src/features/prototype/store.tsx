@@ -3,6 +3,7 @@ import { initialState, transition, type Action, type State } from "./model";
 import { parseState, readState, saveState, STORAGE_KEY, type StoragePort } from "./storage";
 import { readStateWithAnnaDemo } from "./anna-demo";
 import { mergeSharedState, restoreTabPerson, TAB_PERSON_KEY } from "./shared-state";
+import { withScenarioWrite } from "./write-queue";
 function browserStorage(): StoragePort | null {
   try {
     return window.localStorage;
@@ -30,13 +31,17 @@ function useStore() {
   const latest = useRef(state);
   const unsaved = useRef(false);
   const protectedSave = useRef(loaded.blocked);
-  function commit(next: State, replace = false) {
+  const pendingWrites = useRef<Promise<boolean>>(Promise.resolve(true));
+  const memoryRevision = useRef(0);
+  const [saving, setSaving] = useState(false);
+  function commit(next: State, storage: StoragePort | null, replace = false) {
+    memoryRevision.current++;
     latest.current = next;
     setState(next);
     setError("");
-    if (protectedSave.current && !replace) return;
+    if ((protectedSave.current || unsaved.current) && !replace) return;
     try {
-      saveState(browserStorage(), next);
+      saveState(storage, next);
       unsaved.current = false;
       protectedSave.current = false;
       setIssue("");
@@ -53,11 +58,37 @@ function useStore() {
       setIssue((e as Error).message);
     }
   }
+  function write(operation: (storage: StoragePort | null) => boolean) {
+    setSaving(true);
+    const pending: Promise<boolean> = pendingWrites.current.then(async () => {
+      const before = memoryRevision.current;
+      try {
+        return await withScenarioWrite(operation);
+      } catch (e) {
+        if (memoryRevision.current !== before) {
+          unsaved.current = true;
+          setIssue(
+            "Nie udało się potwierdzić zapisu. Wyeksportuj zmiany przed odświeżeniem strony.",
+          );
+        }
+        setError(
+          e instanceof Error && e.name !== "ZodError"
+            ? e.message
+            : "Sprawdź poprawność i długość wprowadzonych danych.",
+        );
+        return false;
+      } finally {
+        if (pendingWrites.current === pending) setSaving(false);
+      }
+    });
+    pendingWrites.current = pending;
+    return pending;
+  }
   function run(action: Action) {
-    try {
-      let base = latest.current;
+    const actor = latest.current.activePersonId;
+    return write((storage) => {
+      let base = { ...latest.current, activePersonId: actor };
       if (!protectedSave.current && !unsaved.current) {
-        const storage = browserStorage();
         const remote = readState(storage);
         if (remote.blocked) {
           protectedSave.current = true;
@@ -67,7 +98,7 @@ function useStore() {
           base = mergeSharedState(base, remote.state);
       }
       const next = transition(base, action);
-      commit(next);
+      commit(next, storage);
       if (action.type === "select_person") {
         try {
           sessionStorage.setItem(TAB_PERSON_KEY, action.id ?? "none");
@@ -76,24 +107,14 @@ function useStore() {
         }
       }
       return true;
-    } catch (e) {
-      setError(
-        e instanceof Error && e.name !== "ZodError"
-          ? e.message
-          : "Sprawdź poprawność i długość wprowadzonych danych.",
-      );
-      return false;
-    }
+    });
   }
   function importState(raw: string) {
-    try {
+    return write((storage) => {
       const next = parseState(raw);
-      commit(next, true);
+      commit(next, storage, true);
       return true;
-    } catch (e) {
-      setError((e as Error).message);
-      return false;
-    }
+    });
   }
   useEffect(() => {
     function synchronize() {
@@ -142,11 +163,16 @@ function useStore() {
     issue,
     error,
     blocked,
+    saving,
     original: loaded.original,
     run,
     importState,
     clearError: () => setError(""),
-    reset: () => commit(initialState(), true),
+    reset: () =>
+      write((storage) => {
+        commit(initialState(), storage, true);
+        return true;
+      }),
   };
 }
 type Store = ReturnType<typeof useStore>;

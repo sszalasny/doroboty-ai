@@ -29,4 +29,10 @@ npm run preview
 
 The static output is dist/. Browser checks require an already provisioned Playwright Chromium; starting the app never installs it. See [participant guide](docs/PARTICIPANT_GUIDE.md), [architecture](docs/architecture.md), [current features](FEATURES.md) and [case protocol](docs/case/CASE_PROTOCOL.md).
 
+For local checks with an already installed Microsoft Edge, set
+`PLAYWRIGHT_CHANNEL=msedge` before `npm run check` (in PowerShell:
+`$env:PLAYWRIGHT_CHANNEL = "msedge"`). CI retains its provisioned Chromium default.
+See the [release and recovery procedure](docs/RELEASE.md) for the agreed test scope,
+artifact rollback, diagnostic downloads and checks required after deployment.
+
 To distribute a baseline participant package, run npm run package:participant -- /absolute/output/directory. This excludes Git history and instructor source material. Never distribute this repository’s history as a stage-safe packet.

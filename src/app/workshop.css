@@ -3,7 +3,7 @@
   --pp-paper: #f6f7fc;
   --pp-surface: #fff;
   --pp-ink: #130b43;
-  --pp-muted: #777387;
+  --pp-muted: var(--gui-text-muted);
   --pp-line: #e7e5ef;
   --pp-action: #604fcd;
   --pp-action-hover: #4d3db5;
@@ -279,7 +279,7 @@ header:has([aria-label="Główna nawigacja"]) > div {
   gap: 12px;
   width: min(960px, 100%);
   margin: 12px auto 0;
-  color: #8a8199;
+  color: var(--gui-text-muted);
   font-size: 11px;
 }
 .sw-suggestions {
@@ -304,7 +304,7 @@ header:has([aria-label="Główna nawigacja"]) > div {
 .sw-hero-footnote {
   margin-top: 15px;
   font-size: 12px;
-  color: #8a8199;
+  color: var(--gui-text-muted);
 }
 .sw-home-categories {
   display: grid;
@@ -335,14 +335,14 @@ header:has([aria-label="Główna nawigacja"]) > div {
 .sw-category-link small {
   display: block;
   font-size: 11px;
-  color: #777387;
+  color: var(--gui-text-muted);
   margin-top: 3px;
 }
 .sw-category-link > b {
   font-size: 11px;
   font-weight: 400;
   margin-left: auto;
-  color: #777387;
+  color: var(--gui-text-muted);
 }
 .sw-category-link:hover {
   border-color: #604fcd;
@@ -455,7 +455,7 @@ header:has([aria-label="Główna nawigacja"]) > div {
   --control-hover-text: #604fcd;
 }
 .pp-category-tab.pp-selected small {
-  color: #777387;
+  color: var(--gui-text-muted);
 }
 .pp-category-tab small {
   display: block;
@@ -528,7 +528,7 @@ header:has([aria-label="Główna nawigacja"]) > div {
 }
 .pp-job-company {
   font-size: 13px;
-  color: #777387;
+  color: var(--gui-text-muted);
 }
 .pp-job-category {
   color: #604fcd;
@@ -634,7 +634,7 @@ header:has([aria-label="Główna nawigacja"]) > div {
   display: block;
   font-size: 14px;
   line-height: 1.75;
-  color: #777387;
+  color: var(--gui-text-muted);
 }
 .pp-offer-company-link {
   color: #130b43;
@@ -676,7 +676,7 @@ header:has([aria-label="Główna nawigacja"]) > div {
 }
 .pp-offer-section-nav a {
   font-size: 14px;
-  color: #777387;
+  color: var(--gui-text-muted);
 }
 .pp-offer-section-nav a:first-child:after {
   height: 3px;

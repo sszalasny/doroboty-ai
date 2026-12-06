@@ -6,10 +6,12 @@ export function CandidateFeedbackComposer({
   value,
   onChange,
   onSend,
+  saving = false,
 }: {
   value: string;
   onChange: (value: string) => void;
   onSend: () => void;
+  saving?: boolean;
 }) {
   return (
     <section className="candidate-feedback-composer" aria-label="Wiadomość do kandydata">
@@ -25,7 +27,7 @@ export function CandidateFeedbackComposer({
       <p>
         Ta wiadomość jest widoczna dla kandydata. Możesz wysłać ją osobno lub razem ze zmianą etapu.
       </p>
-      <Button variant="outline" disabled={!value.trim()} onClick={onSend}>
+      <Button variant="outline" disabled={saving || !value.trim()} onClick={onSend}>
         <Send aria-hidden="true" />
         Wyślij feedback
       </Button>

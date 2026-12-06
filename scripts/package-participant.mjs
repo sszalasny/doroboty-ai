@@ -7,11 +7,14 @@ const argument = process.argv[2];
 if (!argument || !path.isAbsolute(argument))
   throw new Error("Pass an absolute output directory outside the repository.");
 const target = path.resolve(argument);
-const relative = path.relative(root, target);
-if (
-  !(relative === ".." || relative.startsWith(`..${path.sep}`)) ||
-  root.startsWith(target + path.sep)
-)
+function contains(parent, child) {
+  const relative = path.relative(parent, child);
+  return (
+    relative === "" ||
+    (!path.isAbsolute(relative) && relative !== ".." && !relative.startsWith(`..${path.sep}`))
+  );
+}
+if (contains(root, target) || contains(target, root))
   throw new Error("Output must be outside the source repository and not its ancestor.");
 if (fs.existsSync(target) && fs.readdirSync(target).length)
   throw new Error("Output directory must be empty; no existing files will be removed.");
@@ -32,6 +35,7 @@ const entries = [
   ".prettierrc.json",
   ".prettierignore",
   ".gitignore",
+  ".gitattributes",
   "tokens.css",
   "GUI.md",
   "components.json",
@@ -48,6 +52,7 @@ const entries = [
   "docs/architecture.md",
   "docs/design-system",
   "docs/PARTICIPANT_GUIDE.md",
+  "docs/RELEASE.md",
   "docs/SECURITY.md",
   "docs/case",
 ];

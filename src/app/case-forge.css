@@ -110,7 +110,7 @@
 .cf-step blockquote span {
   display: block;
   font-size: 11px;
-  color: #777387;
+  color: var(--gui-text-muted);
   margin-bottom: 6px;
 }
 .cf-reference {
@@ -173,7 +173,7 @@
   display: block;
   font-size: 12px;
   line-height: 1.6;
-  color: #777387;
+  color: var(--gui-text-muted);
   margin-top: 6px;
 }
 .cf-field textarea {
@@ -327,7 +327,7 @@
   padding-bottom: 16px;
   margin-bottom: 24px;
   font-size: 13px;
-  color: #777387;
+  color: var(--gui-text-muted);
 }
 .cf-archive p {
   margin-block: 10px;
@@ -418,7 +418,7 @@
   background: #f6f7fc;
   border: 1px solid #e7e5ef;
   border-radius: 50%;
-  color: #777387;
+  color: var(--gui-text-muted);
   font-size: 12px;
   font-weight: 650;
 }
@@ -428,7 +428,7 @@
 }
 .application-progress-label {
   font-size: 12px;
-  color: #777387;
+  color: var(--gui-text-muted);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -507,7 +507,7 @@
 
 .application-list-stage {
   font-size: 13px;
-  color: #777387;
+  color: var(--gui-text-muted);
 }
 .application-list-stage > span:first-child {
   color: #604fcd;
@@ -552,7 +552,7 @@
 .project-contribution-heading p {
   font-size: 13px;
   line-height: 1.7;
-  color: #777387;
+  color: var(--gui-text-muted);
 }
 .project-contribution-points {
   display: grid;

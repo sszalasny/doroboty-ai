@@ -25,7 +25,7 @@ export function Field({ label, children }: { label: string; children: ReactNode 
   );
 }
 export function PersonPicker() {
-  const { state, run } = usePrototype();
+  const { state, run, saving } = usePrototype();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = params.get("next");
@@ -48,8 +48,9 @@ export function PersonPicker() {
             <p className="my-4 text-muted-foreground">{person.headline}</p>
             <Button
               variant="outline"
-              onClick={() => {
-                run({ type: "select_person", id: person.id });
+              disabled={saving}
+              onClick={async () => {
+                if (!(await run({ type: "select_person", id: person.id }))) return;
                 navigate(
                   person.role === "candidate"
                     ? (safeNext ?? "/app")
@@ -140,14 +141,14 @@ export function WorkspaceHome() {
   );
 }
 export function ProfilePage({ preview = false }: { preview?: boolean }) {
-  const { state, run } = usePrototype();
+  const { state, run, saving } = usePrototype();
   const person = currentPerson(state)!;
   const [message, setMessage] = useState("");
-  function save(e: FormEvent<HTMLFormElement>) {
+  async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     if (
-      run({
+      await run({
         type: "profile",
         value: {
           name: String(data.get("name")),
@@ -193,7 +194,9 @@ export function ProfilePage({ preview = false }: { preview?: boolean }) {
           <Field label="O mnie">
             <Textarea name="bio" maxLength={12000} defaultValue={person.bio} />
           </Field>
-          <Button type="submit">Zapisz profil</Button>
+          <Button type="submit" disabled={saving}>
+            Zapisz profil
+          </Button>
           {message && <p role="status">{message}</p>}
         </form>
       )}

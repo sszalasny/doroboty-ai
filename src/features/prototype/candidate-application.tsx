@@ -7,7 +7,7 @@ import { usePrototype } from "./store";
 import { CandidateApplicationUpdates } from "./candidate-updates";
 
 export function CandidateApplication({ application }: { application: Application }) {
-  const { state, run } = usePrototype();
+  const { state, run, saving } = usePrototype();
   const [confirming, setConfirming] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const statusRef = useRef<HTMLSpanElement>(null);
@@ -57,9 +57,11 @@ export function CandidateApplication({ application }: { application: Application
                 <Button
                   ref={confirmRef}
                   variant="destructive"
-                  onClick={() => {
-                    if (run({ type: "withdraw", applicationId: application.id })) {
+                  disabled={saving}
+                  onClick={async () => {
+                    if (await run({ type: "withdraw", applicationId: application.id })) {
                       focusAfter.current = "status";
+                      statusRef.current?.focus();
                       setConfirming(false);
                       setAnnouncement("Aplikacja została wycofana.");
                     }
