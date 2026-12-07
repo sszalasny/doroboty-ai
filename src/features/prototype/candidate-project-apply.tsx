@@ -296,11 +296,6 @@ function CandidateProjectForm({ job, person }: { job: JobWithCompany; person: Pe
               />
               Nie mam pełnych danych pomiarowych
             </label>
-            {field(
-              "measurement",
-              "Co wiadomo o pomiarze, a czego brakuje?",
-              "Jeśli podajesz liczby, opisz ich podstawę albo zaznacz brak pełnych danych.",
-            )}
           </>
         )}
         {step === 3 && (

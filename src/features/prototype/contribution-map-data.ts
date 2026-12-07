@@ -56,7 +56,7 @@ export const contributionPoints: ContributionPoint[] = [
     ownership: "other",
     summary: "Implementacja integracji i jej utrzymanie należały do osób technicznych.",
     detail:
-      "Ten element jest przykładowym doprecyzowaniem podziału zespołu. Nie przypisujemy Markowi napisania integracji. Brakuje informacji o jego udziale w wymaganiach i odbiorze tej części.",
+      "Ten element opisuje podział pracy zespołu. Nie przypisujemy Markowi napisania integracji. Brakuje informacji o jego udziale w wymaganiach i odbiorze tej części.",
     question: "Za co odpowiadałeś przy przekazaniu wymagań i odbiorze integracji?",
   },
   {
@@ -66,7 +66,7 @@ export const contributionPoints: ContributionPoint[] = [
     ownership: "unknown",
     summary: "Efekt podano w zgłoszeniu, ale nie opisano pomiaru ani udziału poszczególnych zmian.",
     detail:
-      "25% pochodzi z fikcyjnego zgłoszenia Marka. Nie znamy okresu porównania, wartości początkowej ani innych zmian w tym czasie. Wynik dotyczy projektu; nie przypisujemy go wyłącznie kandydatowi.",
+      "25% pochodzi ze zgłoszenia Marka. Nie znamy okresu porównania, wartości początkowej ani innych zmian w tym czasie. Wynik dotyczy projektu; nie przypisujemy go wyłącznie kandydatowi.",
     question:
       "Jak mierzono skrócenie czasu odpowiedzi i co pozwala powiązać zmianę z tym projektem?",
   },
@@ -114,7 +114,7 @@ export function projectContributionPoints(project?: CandidateProject): Contribut
     {
       id: "impact",
       stage: "Efekt",
-      title: "Efekt i podstawa pomiaru",
+      title: "Efekt projektu",
       ownership: "unknown",
       summary: project.effect,
       detail: [
@@ -122,7 +122,7 @@ export function projectContributionPoints(project?: CandidateProject): Contribut
         project.after.trim() && "Po: " + project.after,
         project.change.trim() && "Deklarowana zmiana: " + project.change,
         project.measurementUnknown && "Brak pełnych danych pomiarowych.",
-        project.measurement.trim() || "Nie podano podstawy pomiaru.",
+
         "Wynik dotyczy całego projektu i nie został niezależnie zweryfikowany.",
       ]
         .filter(Boolean)

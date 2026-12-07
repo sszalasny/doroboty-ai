@@ -74,14 +74,14 @@ describe("candidate contribution application", () => {
     ).toThrow();
     expect(draft.applications).toHaveLength(1);
   });
-  it("allows qualitative results and preserves honest gaps in numerical claims", () => {
+  it("allows numeric results without the removed measurement-basis field", () => {
     expect(
       candidateProjectSchema.safeParse({ ...project, measurementUnknown: false }),
     ).toMatchObject({ success: true });
     expect(
       candidateProjectSchema.safeParse({ ...project, change: "25%", measurementUnknown: false })
         .success,
-    ).toBe(false);
+    ).toBe(true);
     expect(
       candidateProjectSchema.safeParse({ ...project, change: "25%", measurementUnknown: true })
         .success,

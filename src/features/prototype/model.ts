@@ -641,8 +641,7 @@ export function transition(
           .join("\n\n");
     }
     if (action.type === "stage" && action.review) {
-      if (!hasDecisionSimulation(application))
-        fail("Brak materiału symulacji dla tego zgłoszenia.");
+      if (!hasDecisionSimulation(application)) fail("Brak materiału dla tego zgłoszenia.");
       application.recruiterReview = recruiterReviewSchema.parse(action.review);
     }
     if (action.type === "stage" && action.contributionReview) {
@@ -683,7 +682,7 @@ export function transition(
         .map((key) => simulationSteps.find((item) => item.id === key)!.title)
         .join("; ");
       eventNote = [
-        "Ocena przygotowanego materiału symulacji",
+        "Ocena materiału",
         "Fragmenty: " + references,
         "Obserwacje: " + review.observations,
         "Pytania i niewiadome: " + review.questions,

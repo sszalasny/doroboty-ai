@@ -40,7 +40,6 @@ export function ProjectSummary({
             project.after.trim() && "Po: " + project.after,
             project.change.trim() && "Deklarowana zmiana: " + project.change,
             project.measurementUnknown && "Brak pełnych danych pomiarowych.",
-            project.measurement.trim() || "Nie podano podstawy pomiaru.",
             "Wynik dotyczy całego projektu, nie wyłącznie jednej osoby.",
           ]
             .filter(Boolean)

@@ -168,7 +168,7 @@ export function RecruitingApplication({ application }: { application: Applicatio
       setNotice(
         candidateFeedback.trim()
           ? "Zapisano decyzję i wysłano feedback do kandydata."
-          : "Zapisano decyzję w prototypie.",
+          : "Zapisano decyzję.",
       );
       pendingFocus.current = "status";
       statusRef.current?.focus();
@@ -497,7 +497,7 @@ export function RecruitingApplication({ application }: { application: Applicatio
               <details className="cf-archive">
                 <summary>Archiwum wcześniejszych notatek</summary>
                 <p>
-                  Notatki dotyczą wcześniejszego prototypu. Nie oznaczają dołączenia projektu przez
+                  To wcześniejsze notatki rekrutera. Nie oznaczają dołączenia projektu przez
                   kandydata.
                 </p>
                 {application.recruiterReview && (
@@ -691,7 +691,7 @@ export function RecruitingApplication({ application }: { application: Applicatio
               {changed && <p className="record-caption">Masz niezapisane zmiany.</p>}
               <p className="recruiter-panel-footnote">
                 <FileText aria-hidden="true" />
-                Notatka wewnętrzna · zapis lokalny w prototypie. Nie wysyła wiadomości do kandydata.
+                Notatka wewnętrzna · zapis lokalny. Nie wysyła wiadomości do kandydata.
               </p>
             </aside>
           )}

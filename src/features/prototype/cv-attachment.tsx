@@ -4,8 +4,8 @@ import people from "./data/people.json" with { type: "json" };
 
 // These scenario assets are immutable; revisions require new versioned files.
 const candidateFiles = new Map([
-  ["candidate-anna", "anna-kowalska-cv-v1.pdf"],
-  ["candidate-marek", "marek-nowak-cv-v1.pdf"],
+  ["candidate-anna", "anna-kowalska-cv-v2.pdf"],
+  ["candidate-marek", "marek-nowak-cv-v2.pdf"],
 ]);
 
 export function CvAttachment({

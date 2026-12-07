@@ -91,7 +91,7 @@ test("static artifact rollback preserves the scenario and its export restores in
     await download.saveAs(backup);
     const restored = await restoredContext.newPage();
     await restored.goto(origin + "/#/app/settings");
-    await restored.getByLabel("Importuj plik scenariusza").setInputFiles(backup);
+    await restored.getByLabel("Importuj plik danych").setInputFiles(backup);
     await restored.getByRole("button", { name: "Importuj", exact: true }).click();
     // Importing the selected persona changes the shell and remounts Settings.
     // Confirm the restored identity and completed transaction, then test durability.

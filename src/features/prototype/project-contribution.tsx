@@ -160,10 +160,6 @@ export function ProjectContribution({
                       )}
                     </dd>
                   </div>
-                  <div>
-                    <dt>Podstawa pomiaru i brakujące informacje</dt>
-                    <dd>{project.measurement.trim() || "Nie podano"}</dd>
-                  </div>
                 </dl>
               )}
             </section>

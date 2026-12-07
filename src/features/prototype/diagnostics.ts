@@ -13,7 +13,7 @@ export function recordDiagnostic(kind: DiagnosticKind) {
 
 export function diagnosticsSnapshot() {
   return {
-    app: "doroboty-ai-prototype",
+    app: "doroboty-ai",
     formatVersion: 1,
     events: events.map((event) => ({ ...event })),
   };
