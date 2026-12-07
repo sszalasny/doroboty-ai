@@ -1,8 +1,5 @@
-import { transition } from "./model";
-import { readState, saveState, type StoragePort } from "./storage";
 import type { CandidateProject } from "./candidate-project";
 
-export const ANNA_DEMO_KEY = "doroboty.demo.anna-brightlabs.v1";
 export const annaDemoProject: CandidateProject = {
   name: "Asystent AI do obsługi zgłoszeń — symulacja",
   role: "AI Product Manager / Product Owner",
@@ -24,50 +21,7 @@ export const annaDemoProject: CandidateProject = {
     "Dane i wyniki są całkowicie fikcyjne, przygotowane do demonstracji interfejsu. Porównanie dwóch niewielkich, różnych prób po 40 zgłoszeń nie było randomizowane ani skorygowane o trudność spraw. Brakuje danych o retencji, długoterminowej jakości i kosztach utrzymania. Do rozmowy mogłabym przygotować strukturę briefu i kryteria oceny, ale ta demonstracja nie zawiera rzeczywistych załączników ani dowodów autorstwa.",
 };
 
-export function readStateWithAnnaDemo(storage: StoragePort | null) {
-  const loaded = readState(storage);
-  if (!storage || loaded.blocked || loaded.issue) return loaded;
-  try {
-    if (storage.getItem(ANNA_DEMO_KEY)) return loaded;
-    const state = loaded.state;
-    const company = state.companies.find((item) => item.slug === "brightlabs");
-    const job = state.jobs.find(
-      (item) =>
-        item.companyId === company?.id &&
-        item.slug === "ai-product-manager" &&
-        item.publicationStatus === "published",
-    );
-    const anna = state.people.find((item) => item.id === "candidate-anna");
-    const employer = state.people.find(
-      (item) => item.role === "employer" && item.companyId === company?.id,
-    );
-    if (!job || !anna || !employer) return loaded;
-    if (state.applications.some((item) => item.candidateId === anna.id && item.jobId === job.id)) {
-      storage.setItem(ANNA_DEMO_KEY, "existing-application-preserved");
-      return loaded;
-    }
-    let next = transition(state, { type: "select_person", id: anna.id });
-    next = transition(next, {
-      type: "submit",
-      jobId: job.id,
-      notes: "",
-      generated: "",
-      answer:
-        "To przykładowa aplikacja do symulacji. Łączę odkrywanie potrzeb użytkowników z prowadzeniem pilotaży rozwiązań AI. W opisanym fikcyjnym projekcie odpowiadałam za zakres MVP, kryteria oceny i koordynację zespołu. Zależy mi na rozwoju produktów, w których człowiek zatwierdza wynik AI, a zespół otwarcie opisuje ograniczenia pomiaru.",
-      project: annaDemoProject,
-      consent: true,
-    });
-    next = transition(next, { type: "select_person", id: employer.id });
-    saveState(storage, next);
-    // Saving succeeded. Even if the marker fails, the existing-application guard prevents duplication.
-    try {
-      storage.setItem(ANNA_DEMO_KEY, "created");
-    } catch {
-      // The submitted application remains usable and already persisted.
-    }
-    return { ...loaded, state: next };
-  } catch {
-    // A failed bootstrap must never replace the user's loaded scenario.
-    return loaded;
-  }
-}
+export const ANNA_APPLICATION_ID = "application-anna-brightlabs";
+export const ANNA_APPLICATION_AT = "2026-11-03T10:00:00.000Z";
+export const annaDemoAnswer =
+  "To przykładowa aplikacja do symulacji. Łączę odkrywanie potrzeb użytkowników z prowadzeniem pilotaży rozwiązań AI. W opisanym fikcyjnym projekcie odpowiadałam za zakres MVP, kryteria oceny i koordynację zespołu. Zależy mi na rozwoju produktów, w których człowiek zatwierdza wynik AI, a zespół otwarcie opisuje ograniczenia pomiaru.";

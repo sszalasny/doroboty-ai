@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { ANNA_DEMO_KEY, annaDemoProject, readStateWithAnnaDemo } from "./anna-demo";
-import { initialState, transition } from "./model";
-import { parseState, serializeState, STORAGE_KEY, type StoragePort } from "./storage";
+import { ANNA_APPLICATION_ID, ANNA_APPLICATION_AT, annaDemoProject } from "./anna-demo";
+import { initialState, transition, includeAnnaExample, type State } from "./model";
+import { parseState, readState, serializeState, STORAGE_KEY, type StoragePort } from "./storage";
+import { scenarioWithoutAnna } from "../../../tests/fixtures/scenario";
 
-function memory(raw?: string) {
-  const values = new Map<string, string>(raw ? [[STORAGE_KEY, raw]] : []);
+function legacy() {
+  const state = scenarioWithoutAnna();
+  delete state.annaExampleVersion;
+  return state;
+}
+function memory(state?: State) {
+  const values = new Map(state ? [[STORAGE_KEY, serializeState(state)]] : []);
   const storage: StoragePort = {
     getItem: (key) => values.get(key) ?? null,
     setItem: (key, value) => {
@@ -13,84 +19,101 @@ function memory(raw?: string) {
   };
   return { values, storage };
 }
-describe("one-time requested Anna demo", () => {
-  it("submits a complete project through the domain and supports the full employer journey", () => {
+
+describe("production Anna example", () => {
+  it("ships a deterministic complete snapshot without changing the selected persona or writing on read", () => {
     const { values, storage } = memory();
-    const loaded = readStateWithAnnaDemo(storage);
-    let state = parseState(values.get(STORAGE_KEY)!);
-    expect(loaded.state).toEqual(state);
-    expect(state.activePersonId).toBe("employer-brightlabs");
+    const state = readState(storage).state;
+    expect(values.size).toBe(0);
+    expect(state.activePersonId).toBeNull();
     expect(state.applications).toHaveLength(2);
-    const anna = state.applications.find((item) => item.candidateId === "candidate-anna")!;
-    expect(anna).toMatchObject({ stage: "submitted", project: annaDemoProject });
-    expect(anna.events).toHaveLength(1);
-    expect(anna.contributionReview).toBeUndefined();
-    const review = {
-      references: ["research" as const, "impact" as const],
-      observations: "Kandydatka opisuje własny zakres i odróżnia go od działań zespołu.",
-      questions: "Jak ustalono poprawność odpowiedzi i porównywalność prób pilotażu?",
-    };
+    const anna = state.applications.find((item) => item.id === ANNA_APPLICATION_ID)!;
+    expect(anna).toMatchObject({
+      candidateId: "candidate-anna",
+      candidateName: "Anna Kowalska",
+      stage: "submitted",
+      project: annaDemoProject,
+      events: [{ stage: "submitted", at: ANNA_APPLICATION_AT, note: "" }],
+    });
+    expect(anna.cv).toBe(state.people.find((person) => person.id === "candidate-anna")!.cv);
+    expect(initialState()).toEqual(state);
+    expect(parseState(serializeState(state))).toEqual(state);
+  });
+  it("upgrades old saves once while preserving unrelated records and their selected persona", () => {
+    const original = legacy();
+    original.activePersonId = "employer-northstar";
+    original.applications[0].answer = "Unrelated saved answer stays intact.";
+    const { values, storage } = memory(original);
+    const raw = values.get(STORAGE_KEY);
+    const added = readState(storage).state;
+    expect(values.get(STORAGE_KEY)).toBe(raw);
+    expect(added.applications[0]).toEqual(original.applications[0]);
+    expect(added.activePersonId).toBe(original.activePersonId);
+    expect(added.people).toEqual(original.people);
+    expect(added.applications).toHaveLength(2);
+    expect(includeAnnaExample(added)).toBe(added);
+    const cleared = { ...added, applications: [added.applications[0]] };
+    expect(parseState(serializeState(cleared))).toEqual(cleared);
+  });
+  it("retains existing IDs, project, decisions and feedback instead of resetting Anna", () => {
+    let state = transition(initialState(), { type: "select_person", id: "employer-brightlabs" });
     for (const stage of [
       "reviewed",
       "interview_invited",
       "first_conversation_held",
-      "continued",
       "hired",
     ] as const)
       state = transition(state, {
         type: "stage",
-        applicationId: anna.id,
+        applicationId: ANNA_APPLICATION_ID,
         stage,
-        note: "",
-        contributionReview: review,
-        context: "contribution",
+        note: "Existing private note",
+        feedback: "Existing interview feedback",
       });
-    const result = parseState(serializeState(state)).applications.find(
-      (item) => item.id === anna.id,
-    )!;
-    expect(result.stage).toBe("hired");
-    expect(result.events).toHaveLength(6);
-    expect(result.events.at(-1)?.note).toContain(review.observations);
-    expect(result.project).toEqual(annaDemoProject);
+    const anna = state.applications.find((item) => item.id === ANNA_APPLICATION_ID)!;
+    anna.id = "older-local-anna-id";
+    delete state.annaExampleVersion;
+    const loaded = parseState(serializeState(state));
+    expect(loaded.applications).toEqual(state.applications);
+    expect(loaded.applications.find((item) => item.candidateId === "candidate-anna")!.stage).toBe(
+      "hired",
+    );
   });
-  it("preserves unrelated records and runs only once, including after a reset", () => {
-    const original = initialState();
-    original.applications[0].answer = "Zachowana wcześniejsza aplikacja i odpowiedź.";
-    const { values, storage } = memory(serializeState(original));
-    const created = readStateWithAnnaDemo(storage).state;
-    expect(created.applications[0]).toEqual(original.applications[0]);
-    expect(readStateWithAnnaDemo(storage).state).toEqual(created);
-    expect(values.get(ANNA_DEMO_KEY)).toBe("created");
-    storage.setItem(STORAGE_KEY, serializeState(initialState()));
-    expect(readStateWithAnnaDemo(storage).state.applications).toHaveLength(1);
-  });
-  it("does not replace an existing Anna application, stage or reviewer assessment", () => {
-    const { storage } = memory();
-    const created = readStateWithAnnaDemo(storage).state;
-    const anna = created.applications.find((item) => item.candidateId === "candidate-anna")!;
-    const reviewed = transition(created, {
-      type: "stage",
-      applicationId: anna.id,
-      stage: "reviewed",
-      note: "Zachowana prywatna notatka rekrutera.",
+  it("preserves an in-progress Anna draft and records that this scenario was considered", () => {
+    let state = legacy();
+    state = transition(state, { type: "select_person", id: "candidate-anna" });
+    state = transition(state, {
+      type: "draft",
+      jobId: state.jobs[0].id,
+      notes: "Draft notes",
+      generated: "",
+      answer: "Unsubmitted work",
     });
-    const existing = memory(serializeState(reviewed));
-    expect(readStateWithAnnaDemo(existing.storage).state).toEqual(reviewed);
-    expect(existing.values.get(STORAGE_KEY)).toBe(serializeState(reviewed));
+    const next = parseState(serializeState(state));
+    expect(next.applications).toEqual(state.applications);
+    expect(next.drafts).toEqual(state.drafts);
+    expect(next.annaExampleVersion).toBe(1);
   });
-  it("preserves corrupt storage and never replaces an unsavable scenario", () => {
-    const corrupt = memory("broken json");
-    expect(readStateWithAnnaDemo(corrupt.storage).blocked).toBe(true);
-    expect(corrupt.values.get(STORAGE_KEY)).toBe("broken json");
-    expect(corrupt.values.has(ANNA_DEMO_KEY)).toBe(false);
-    const original = initialState();
+  it("skips conflicting IDs and unavailable targets instead of creating invalid records", () => {
+    const conflict = legacy();
+    conflict.applications[0].id = ANNA_APPLICATION_ID;
+    expect(includeAnnaExample(conflict).applications).toEqual(conflict.applications);
+    const unavailable = legacy();
+    unavailable.jobs[0].publicationStatus = "hidden";
+    expect(includeAnnaExample(unavailable).applications).toEqual(unavailable.applications);
+  });
+  it("protects corrupt saves and works in memory when writing is unavailable", () => {
     const denied: StoragePort = {
-      getItem: (key) => (key === STORAGE_KEY ? serializeState(original) : null),
+      getItem: () => null,
       setItem: () => {
         throw new Error("denied");
       },
     };
-    expect(readStateWithAnnaDemo(denied).state).toEqual(original);
-    expect(readStateWithAnnaDemo(null).state.applications).toHaveLength(1);
+    expect(
+      readState(denied).state.applications.some((item) => item.id === ANNA_APPLICATION_ID),
+    ).toBe(true);
+    const corrupt = { ...denied, getItem: () => "broken json" };
+    expect(readState(corrupt)).toMatchObject({ blocked: true, original: "broken json" });
+    expect(readState(null).state.applications).toHaveLength(2);
   });
 });

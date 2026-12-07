@@ -1,11 +1,25 @@
+import { scenarioWithoutAnna as initialState } from "../fixtures/scenario";
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { emptyProject } from "../../src/features/prototype/candidate-project";
-import { initialState, stateSchema, transition } from "../../src/features/prototype/model";
+import { stateSchema, transition } from "../../src/features/prototype/model";
 import { STORAGE_KEY } from "../../src/features/prototype/storage";
 import { TAB_PERSON_KEY } from "../../src/features/prototype/shared-state";
 import { WRITE_LOCK } from "../../src/features/prototype/write-queue";
 import { readFile } from "node:fs/promises";
+// Existing first-submission journeys explicitly start without the shipped Anna example.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(
+    ({ key, raw }) => {
+      try {
+        if (localStorage.getItem(key) === null) localStorage.setItem(key, raw);
+      } catch {
+        /* Storage-denial journeys intentionally run in memory. */
+      }
+    },
+    { key: STORAGE_KEY, raw: JSON.stringify(initialState()) },
+  );
+});
 async function waitForSave(page: Page) {
   await expect(page.locator("[aria-busy]")).toHaveAttribute("aria-busy", "false");
 }
