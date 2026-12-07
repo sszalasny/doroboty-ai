@@ -390,6 +390,24 @@ export function initialState(): State {
   });
   return stateSchema.parse(state);
 }
+/** Add the requested demo employer to older scenarios without replacing existing records. */
+export function includePixelForge(state: State): State {
+  const company = marketplace.companies.find((item) => item.slug === "pixel-forge")!;
+  const jobs = marketplace.jobs.filter((item) => item.companyId === company.id);
+  if (
+    state.companies.some((item) => item.id === company.id || item.slug === company.slug) ||
+    state.jobs.some((item) => jobs.some((job) => item.id === job.id || item.slug === job.slug)) ||
+    state.companies.length >= 200 ||
+    state.jobs.length + jobs.length > 1000
+  )
+    return state;
+  return stateSchema.parse({
+    ...state,
+    companies: [...state.companies, company],
+    jobs: [...state.jobs, ...jobs],
+  });
+}
+
 export function publishedJobs(state: State): JobWithCompany[] {
   return state.jobs
     .filter((x) => x.publicationStatus === "published")
