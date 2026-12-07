@@ -1,4 +1,75 @@
 /* Recruiter journey selected from 1B, 2B, 3A, 4B and 5A. */
+.recruiter-stage-badge[data-outcome] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid;
+  font-weight: 650;
+}
+.recruiter-stage-badge[data-outcome] > svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.recruiter-stage-badge[data-outcome="hired"],
+.recruiter-outcome-banner[data-outcome="hired"] {
+  color: #166534;
+  background: #edf9f1;
+  border-color: #9bd4ac;
+}
+.recruiter-stage-badge[data-outcome="rejected"],
+.recruiter-outcome-banner[data-outcome="rejected"] {
+  color: #9f1239;
+  background: #fff1f2;
+  border-color: #efb0bb;
+}
+.recruiter-outcome-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  margin-top: 20px;
+  border: 1px solid;
+  border-left-width: 4px;
+  border-radius: 12px;
+}
+.recruiter-outcome-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #ffffffa6;
+}
+.recruiter-outcome-icon > svg {
+  width: 26px;
+  height: 26px;
+}
+.recruiter-outcome-banner strong {
+  font-size: 19px;
+  font-weight: 650;
+}
+.recruiter-outcome-banner p {
+  margin-top: 3px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.recruiter-table tr[data-outcome="hired"] > th,
+.recruiter-table tr[data-outcome="hired"] > td {
+  background: #f5fbf7;
+}
+.recruiter-table tr[data-outcome="rejected"] > th,
+.recruiter-table tr[data-outcome="rejected"] > td {
+  background: #fff8f9;
+}
+.recruiter-table tr[data-outcome="hired"] > th {
+  border-left: 4px solid #289355;
+}
+.recruiter-table tr[data-outcome="rejected"] > th {
+  border-left: 4px solid #cb4664;
+}
 .recruiter-applications,
 .recruiter-detail {
   width: 100%;

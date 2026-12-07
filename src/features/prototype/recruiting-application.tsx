@@ -20,7 +20,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { RecordSheet } from "@/components/record-sheet";
 import { CvAttachment } from "./cv-attachment";
 import { ApplicationProgress } from "./application-progress";
-import { applicationStageLabel } from "./application-stage";
+import { ApplicationOutcome, RecruiterStageBadge } from "./application-outcome";
+import { recruiterNoteLabel } from "./recruitment-history";
 import {
   nextStages,
   decisionRevisionTargets,
@@ -36,9 +37,10 @@ import { usePrototype } from "./store";
 import { RecruiterProcessPanel } from "./recruiter-process-panel";
 import { CandidateFeedbackComposer } from "./candidate-feedback-composer";
 const dateFormat = new Intl.DateTimeFormat("pl-PL", { dateStyle: "medium", timeStyle: "short" });
-function DecisionNote({ text }: { text: string }) {
+function DecisionNote({ text, noteLabel }: { text: string; noteLabel: string }) {
   const labels = {
-    "Feedback po rozmowie: ": "Feedback po rozmowie",
+    "Feedback po rozmowie: ": noteLabel,
+    "Notatka wewnętrzna: ": "Notatka wewnętrzna",
     "Punkty: ": "Odwołania do aplikacji",
     "Wkład i podział odpowiedzialności: ": "Obserwacja rekrutera",
     "Pytania i niewiadome: ": "Pytania do doprecyzowania",
@@ -83,6 +85,7 @@ export function RecruitingApplication({ application }: { application: Applicatio
   );
   const [note, setNote] = useState("");
   const [feedback, setFeedback] = useState(application.interviewFeedback ?? "");
+  const noteLabel = recruiterNoteLabel(application.events);
   const [candidateFeedback, setCandidateFeedback] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -225,13 +228,18 @@ export function RecruitingApplication({ application }: { application: Applicatio
     <RecruiterProcessPanel
       saving={saving}
       stage={application.stage}
+      noteLabel={noteLabel}
       feedback={feedback}
       savedFeedback={application.interviewFeedback ?? ""}
       onFeedback={setFeedback}
       onSaveFeedback={async () => {
         if (await run({ type: "interview_feedback", applicationId: application.id, feedback })) {
           setFeedback(feedback.trim());
-          setNotice("Zapisano feedback bez zmiany etapu.");
+          setNotice(
+            noteLabel === "Notatka wewnętrzna"
+              ? "Zapisano notatkę bez zmiany etapu."
+              : "Zapisano feedback bez zmiany etapu.",
+          );
         }
       }}
       onDecision={saveProcessDecision}
@@ -360,10 +368,13 @@ export function RecruitingApplication({ application }: { application: Applicatio
             {application.jobTitle} · {company?.name}
           </p>
           <div className="recruiter-detail-meta">
-            <span className="record-stage recruiter-stage-badge" ref={statusRef} tabIndex={-1}>
-              {applicationStageLabel(application.stage, application.events)} ·{" "}
-              {stageLabels[application.stage]}
-            </span>
+            <RecruiterStageBadge
+              stage={application.stage}
+              history={application.events}
+              className="record-stage"
+              statusRef={statusRef}
+              tabIndex={-1}
+            />
             <span className={project ? "recruiter-project-badge" : "recruiter-no-project"}>
               <FileText aria-hidden="true" />
               {project ? "Wkład w projekt dołączony" : "Bez opisu wkładu"}
@@ -390,6 +401,7 @@ export function RecruitingApplication({ application }: { application: Applicatio
             </Button>
           )}
         </div>
+        <ApplicationOutcome stage={application.stage} />
       </header>
       <ApplicationProgress stage={application.stage} history={application.events} />
       {mode === "history" ? (
@@ -412,7 +424,17 @@ export function RecruitingApplication({ application }: { application: Applicatio
                       {stageLabels[event.stage]}
                     </strong>
                     <time dateTime={event.at}>{dateFormat.format(new Date(event.at))}</time>
-                    {event.note && <DecisionNote text={event.note} />}
+                    {event.note && (
+                      <DecisionNote
+                        text={event.note}
+                        noteLabel={recruiterNoteLabel(
+                          application.events.slice(
+                            0,
+                            application.events.length - index - (event.kind === "restart" ? 1 : 0),
+                          ),
+                        )}
+                      />
+                    )}
                   </li>
                 ))}
               </ol>
@@ -521,10 +543,7 @@ export function RecruitingApplication({ application }: { application: Applicatio
               <div className="recruiter-context-rail">
                 <h2>{application.jobTitle}</h2>
                 <p>{company?.name}</p>
-                <span className="recruiter-stage-badge">
-                  {applicationStageLabel(application.stage, application.events)} ·{" "}
-                  {stageLabels[application.stage]}
-                </span>
+                <RecruiterStageBadge stage={application.stage} history={application.events} />
                 <h3>Kandydaci na to stanowisko</h3>
                 {state.applications
                   .filter(
@@ -551,10 +570,7 @@ export function RecruitingApplication({ application }: { application: Applicatio
                 <ClipboardList aria-hidden="true" />
                 Decyzja rekrutera
               </h2>
-              <span className="recruiter-stage-badge">
-                {stageLabels[application.stage]} ·{" "}
-                {applicationStageLabel(application.stage, application.events)}
-              </span>
+              <RecruiterStageBadge stage={application.stage} history={application.events} />
               <CandidateFeedbackComposer
                 saving={saving}
                 value={candidateFeedback}

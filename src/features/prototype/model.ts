@@ -7,7 +7,7 @@ import {
 } from "./candidate-project";
 import { contributionIds, projectContributionPoints } from "./contribution-map-data";
 import { evidenceIds, hasDecisionSimulation, simulationSteps } from "./decision-simulation";
-import { currentRecruitmentHistory } from "./recruitment-history";
+import { currentRecruitmentHistory, recruiterNoteLabel } from "./recruitment-history";
 import marketplace from "./data/marketplace.json" with { type: "json" };
 import people from "./data/people.json" with { type: "json" };
 import {
@@ -595,7 +595,9 @@ export function transition(
     const kind = stage === "submitted" ? "restart" : "revision";
     const note = [
       (kind === "restart" ? "Wznowienie rekrutacji: " : "Zmiana decyzji: ") + reason,
-      application.interviewFeedback ? "Feedback po rozmowie: " + application.interviewFeedback : "",
+      application.interviewFeedback
+        ? recruiterNoteLabel(application.events) + ": " + application.interviewFeedback
+        : "",
     ]
       .filter(Boolean)
       .join("\n\n");
@@ -636,7 +638,12 @@ export function transition(
       if (action.feedback !== undefined)
         application.interviewFeedback = interviewFeedbackSchema.parse(action.feedback);
       if (application.interviewFeedback)
-        eventNote = ["Feedback po rozmowie: " + application.interviewFeedback, eventNote]
+        eventNote = [
+          recruiterNoteLabel([...application.events, { stage }]) +
+            ": " +
+            application.interviewFeedback,
+          eventNote,
+        ]
           .filter(Boolean)
           .join("\n\n");
     }

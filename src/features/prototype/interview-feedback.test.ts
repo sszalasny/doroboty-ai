@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { initialState, transition, type State } from "./model";
 import { parseState, serializeState } from "./storage";
+import { recruiterNoteLabel } from "./recruitment-history";
 
 const applicationId = "application-example";
 const first = "Kandydat jasno oddzielił własne działania od pracy zespołu.";
@@ -11,6 +12,31 @@ function feedback(state: State, text = first) {
   return transition(state, { type: "interview_feedback", applicationId, feedback: text });
 }
 describe("private interview feedback", () => {
+  it("uses internal notes until an actual conversation, and resets the label on a new cycle", () => {
+    let state = feedback(employer());
+    for (const stage of ["reviewed", "interview_invited"] as const) {
+      state = transition(state, { type: "stage", applicationId, stage, note: "" });
+      expect(recruiterNoteLabel(state.applications[0].events)).toBe("Notatka wewnętrzna");
+      expect(state.applications[0].events.at(-1)!.note).toBe("Notatka wewnętrzna: " + first);
+    }
+    state = transition(state, {
+      type: "stage",
+      applicationId,
+      stage: "first_conversation_held",
+      note: "",
+    });
+    expect(recruiterNoteLabel(state.applications[0].events)).toBe("Feedback po rozmowie");
+    expect(state.applications[0].events.at(-1)!.note).toBe("Feedback po rozmowie: " + first);
+    state = transition(state, { type: "stage", applicationId, stage: "hired", note: "" });
+    state = transition(state, {
+      type: "restart_application",
+      applicationId,
+      reason: "Nowy cykl rekrutacji.",
+    });
+    expect(recruiterNoteLabel(state.applications[0].events)).toBe("Notatka wewnętrzna");
+    expect(state.applications[0].interviewFeedback).toBe(first);
+    expect(JSON.stringify(state.applications[0].candidateUpdates)).not.toContain(first);
+  });
   it("round-trips optional feedback without changing the stage, history or submitted source", () => {
     const original = employer();
     const saved = parseState(serializeState(feedback(original)));
@@ -39,7 +65,7 @@ describe("private interview feedback", () => {
       stage: "interview_invited",
       note: "",
     });
-    expect(invited.applications[0].events[1].note).toBe("Feedback po rozmowie: " + first);
+    expect(invited.applications[0].events[1].note).toBe("Notatka wewnętrzna: " + first);
     expect(invited.applications[0].events[2].note).toContain(
       edited.applications[0].interviewFeedback,
     );
