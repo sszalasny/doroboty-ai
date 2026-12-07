@@ -29,6 +29,17 @@
       "websiteUrl": "https://example.com/plain-sight",
       "location": "Wrocław",
       "sizeLabel": "11–50 osób"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000004",
+      "slug": "pixel-forge",
+      "name": "Pixel Forge",
+      "summary": "Tworzymy gry, w których technologia wspiera wyobraźnię.",
+      "description": "Przykładowe polskie studio gier rozwijające kooperacyjne światy przygodowe. Łączymy projektowanie rozgrywki, narzędzia AI i pracę twórców. Generowane treści przechodzą redakcję i testy zespołu; nie publikujemy ich automatycznie.",
+      "websiteUrl": "https://example.com/pixel-forge",
+      "location": "Gdańsk / zdalnie",
+      "sizeLabel": "11–50 osób",
+      "logoUrl": "/company-logos/pixel-forge.svg"
     }
   ],
   "jobs": [
@@ -193,6 +204,60 @@
       "publishedAt": "2026-09-08T09:00:00.000Z",
       "expiryAt": "2026-11-08T23:59:59.000Z",
       "verificationStatus": "editorial"
+    },
+    {
+      "companyId": "10000000-0000-4000-8000-000000000004",
+      "locations": ["Gdańsk"],
+      "coordinates": {
+        "latitude": 54.352,
+        "longitude": 18.6466
+      },
+      "contract": "employment",
+      "salaryCurrency": "PLN",
+      "salaryPeriod": "month",
+      "salaryKind": "gross",
+      "publicationStatus": "published",
+      "publishedAt": "2026-09-07T09:00:00.000Z",
+      "expiryAt": "2027-01-31T23:59:59.000Z",
+      "verificationStatus": "unverified",
+      "id": "20000000-0000-4000-8000-000000000007",
+      "slug": "ai-gameplay-engineer",
+      "title": "AI Gameplay Engineer",
+      "summary": "Buduj zachowania postaci i narzędzia do testowania rozgrywki.",
+      "category": "build",
+      "function": "engineering",
+      "remoteStatus": "hybrid",
+      "seniority": "senior",
+      "salaryMin": 19000,
+      "salaryMax": 26000,
+      "description": "Gdańsk, praca hybrydowa. Umowa o pracę: 19 000–26 000 zł brutto miesięcznie. To przykładowa oferta fikcyjnego studia Pixel Forge.\n\n### Nad czym pracujemy\n\nRozwijamy kooperacyjną grę przygodową, w której postacie reagują na decyzje graczy. Szukamy osoby, która połączy przewidywalne systemy rozgrywki z eksperymentami AI. Nie każda interakcja wymaga modelu językowego: ważniejsze są kontrola projektanta, płynność gry i możliwość odtworzenia błędu.\n\n### Twoje zadania\n\n- Zaimplementujesz zachowania postaci w Unreal Engine i narzędzia do ich strojenia.\n- Przygotujesz prototyp dialogów AI z ograniczonym kontekstem i bezpiecznym zachowaniem awaryjnym.\n- Zbudujesz zestaw scenariuszy testowych: jakość odpowiedzi, opóźnienie i koszt wykonania.\n- Z projektantami ustalisz granice generowania oraz momenty wymagające autorskiej treści.\n- Udokumentujesz integracje i pomożesz zespołowi diagnozować regresje.\n\n### Czego potrzebujesz\n\nDoświadczenia z C++ i Unreal Engine, pracy nad zachowaniem postaci oraz profilowania wydajności. Umiesz przygotować powtarzalny test i wyjaśnić kompromis między swobodą a kontrolą. Przyda się Python i znajomość integracji modeli przez API; nie oczekujemy trenowania własnego modelu od zera.\n\n### Pierwsze trzy miesiące\n\nPoznasz fragment gry i razem z designerem wybierzesz jedną interakcję. Przygotujesz prototyp, test porównawczy oraz rekomendację dalszych prac. Wynik może oznaczać także rezygnację z modelu na rzecz prostszego systemu.\n\n### Współpraca i warunki\n\nPracujemy w małym zespole inżynierów, designerów i autorów. Dni spotkań w Gdańsku ustalamy wspólnie. Zapewniamy sprzęt oraz czas na testy i dokumentację w ramach pracy. Nie wymagamy używania prywatnych kont ani udostępniania materiałów z wcześniejszych projektów.\n\n### Rekrutacja\n\nRozmowa wstępna, omówienie wcześniejszego rozwiązania technicznego i spotkanie z zespołem. Wystarczy zanonimizowany opis decyzji i ograniczeń; nie zlecamy bezpłatnej pracy nad naszą grą."
+    },
+    {
+      "companyId": "10000000-0000-4000-8000-000000000004",
+      "locations": ["Gdańsk"],
+      "coordinates": {
+        "latitude": 54.352,
+        "longitude": 18.6466
+      },
+      "contract": "employment",
+      "salaryCurrency": "PLN",
+      "salaryPeriod": "month",
+      "salaryKind": "gross",
+      "publicationStatus": "published",
+      "publishedAt": "2026-09-07T09:00:00.000Z",
+      "expiryAt": "2027-01-31T23:59:59.000Z",
+      "verificationStatus": "unverified",
+      "id": "20000000-0000-4000-8000-000000000008",
+      "slug": "ai-content-designer-games",
+      "title": "AI Content Designer",
+      "summary": "Projektuj dialogi i rozwijaj warsztat autorów z narzędziami AI.",
+      "category": "apply",
+      "function": "design",
+      "remoteStatus": "remote",
+      "seniority": "mid",
+      "salaryMin": 11000,
+      "salaryMax": 16000,
+      "description": "Gdańsk lub zdalnie z Polski. Umowa o pracę: 11 000–16 000 zł brutto miesięcznie. To przykładowa oferta fikcyjnego studia Pixel Forge.\n\n### Twoja rola w zespole\n\nProjektujemy światy i dialogi do kooperacyjnej gry przygodowej. AI wykorzystujemy do przygotowywania wariantów roboczych i sprawdzania spójności, a ostateczny tekst zatwierdza autor. Szukamy osoby, która zadba o doświadczenie gracza i pomoże twórcom świadomie korzystać z tych narzędzi.\n\n### Co będziesz robić\n\n- Zaprojektujesz krótkie dialogi, opisy zadań i zasady języka postaci.\n- Przygotujesz instrukcje dla narzędzi AI oraz przykłady dobrych i błędnych wyników.\n- Zredagujesz warianty pod kątem tonu, logiki świata i dostępności językowej.\n- Przetestujesz sceny z graczami i opiszesz problemy bez dopisywania niezaobserwowanych efektów.\n- Z inżynierem ustalisz sposób przekazywania treści do gry i obsługi wyjątków.\n\n### Doświadczenie, z którego skorzystasz\n\nMasz doświadczenie w narrative design, UX writing lub projektowaniu treści interaktywnych. Umiesz uzasadnić redakcję, pracować z rozgałęzionym dialogiem i przyjmować uwagi z testów. Korzystasz z narzędzi generatywnych i potrafisz rozpoznać niespójny wynik. Kodowanie nie jest warunkiem; przyda się znajomość narzędzi do dialogów i swobodny angielski.\n\n### Jak zaczniemy\n\nW pierwszym kwartale przygotujesz jedną scenę od briefu przez warianty po test i finalną redakcję. Wspólnie opiszemy kryteria jakości i ustalimy, gdzie narzędzie pomaga, a gdzie wydłuża pracę. Nie wymagamy deklaracji procentowej poprawy bez pomiaru.\n\n### Organizacja pracy\n\nMożesz pracować zdalnie z Polski. Spotkania planujemy w polskiej strefie czasowej, a warsztaty w Gdańsku uzgadniamy z wyprzedzeniem. Dostajesz dostęp do narzędzi, dokumentacji świata i wsparcie zespołu. Materiały nie są publikowane bez redakcji i akceptacji.\n\n### Rekrutacja\n\nRozmowa wstępna, omówienie wybranego przykładu treści i spotkanie z designerem oraz inżynierem. Pokaż własny wkład i granice współpracy. Możesz użyć zanonimizowanego materiału; nie prosimy o bezpłatne dialogi do naszego produktu."
     }
   ]
 }

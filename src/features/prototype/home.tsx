@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router";
 import type { FormEvent } from "react";
 import { Target } from "lucide-react";
+import { TopEmployers } from "@/features/employers/top-employers";
 import { WorkshopHero } from "@/features/jobs/workshop-hero";
 import { JobCard } from "@/features/jobs/job-card";
 import { usePrototype } from "./store";
@@ -101,6 +102,7 @@ export default function HomePage() {
           </div>
         </aside>
       </section>
+      <TopEmployers companies={state.companies} jobs={jobs} />
       <section className="pp-container sw-how">
         <div>
           <p className="sw-eyebrow">Dla kandydatów</p>

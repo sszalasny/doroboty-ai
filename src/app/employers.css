@@ -1,0 +1,193 @@
+.top-employers {
+  margin-block: 48px;
+  min-width: 0;
+}
+.offer-carousel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+.offer-carousel-heading h2 {
+  color: #130b43;
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: -0.5px;
+}
+.offer-carousel-heading p {
+  color: #6b6381;
+  font-size: 14px;
+  margin-top: 6px;
+}
+.offer-carousel-controls {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+.offer-carousel-controls button {
+  border: 1px solid #e7e5ef;
+  background: white;
+  color: #604fcd;
+}
+.offer-carousel-controls button:disabled {
+  color: #6b6381;
+  background: #efedf4;
+  opacity: 0.6;
+}
+.offer-carousel-viewport {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #c4bbec transparent;
+  padding: 8px 4px 16px;
+  margin-inline: -4px;
+  border-radius: 16px;
+}
+.offer-carousel-viewport:focus-visible {
+  outline: 2px solid #604fcd;
+  outline-offset: 4px;
+}
+.employer-card {
+  flex: 0 0 36%;
+  min-width: 310px;
+  scroll-snap-align: start;
+  overflow: hidden;
+  border: 1px solid #e7e5ef;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 4px 16px #130b4305;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+@media (hover: hover) {
+  .employer-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px #130b4310;
+  }
+}
+.employer-card-photo {
+  position: relative;
+  aspect-ratio: 1.95;
+  overflow: hidden;
+  background: #efecff;
+}
+.employer-card-photo > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.employer-card-vacancies {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: white;
+  color: #130b43;
+  font-size: 12px;
+  font-weight: 600;
+}
+.employer-card-body {
+  position: relative;
+  padding: 0 24px 24px;
+}
+.employer-card-body [data-company-logo] {
+  margin-top: -28px;
+  position: relative;
+  border: 4px solid white;
+  border-radius: 12px;
+  background: white;
+  box-sizing: content-box;
+  box-shadow: 0 2px 8px #130b430a;
+}
+.employer-card h3 {
+  margin-top: 16px;
+  font-size: 20px;
+  font-weight: 650;
+  color: #130b43;
+}
+.employer-card-summary {
+  margin-top: 8px;
+  min-height: 48px;
+  font-size: 14px;
+  line-height: 24px;
+  color: #3f3a5a;
+}
+.employer-card-location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  color: #6b6381;
+  font-size: 12px;
+}
+.employer-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #e7e5ef;
+}
+.employer-card-cta {
+  gap: 8px;
+  font-size: 12px;
+  background: #604fcd;
+  color: white;
+}
+.employer-card-cta:hover {
+  background: #4d3db5;
+  color: white;
+}
+.employer-card-industry {
+  font-size: 12px;
+  font-weight: 500;
+  color: #6b6381;
+}
+.top-employers-note {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #6b6381;
+}
+@media (max-width: 700px) {
+  .top-employers {
+    margin-block: 32px;
+  }
+  .offer-carousel-heading {
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .offer-carousel-heading h2 {
+    font-size: 23px;
+  }
+  .offer-carousel-heading p {
+    font-size: 13px;
+    max-width: 28ch;
+  }
+  .employer-card {
+    flex-basis: calc(100% - 24px);
+    min-width: 0;
+  }
+  .employer-card-body {
+    padding-inline: 16px;
+  }
+  .employer-card-footer {
+    gap: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .employer-card {
+    transition: none;
+  }
+  .employer-card:hover {
+    transform: none;
+  }
+}
