@@ -1,5 +1,6 @@
+import { scenarioWithoutAnna as initialState } from "../../../tests/fixtures/scenario";
 import { describe, expect, it } from "vitest";
-import { initialState, transition, stateSchema, type State } from "./model";
+import { transition, stateSchema, type State } from "./model";
 const time = "2026-11-03T10:00:00.000Z";
 function as(state: State, id: string) {
   return transition(state, { type: "select_person", id });

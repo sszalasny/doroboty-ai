@@ -1,5 +1,6 @@
+import { scenarioWithoutAnna as initialState } from "../../../tests/fixtures/scenario";
 import { describe, expect, it } from "vitest";
-import { initialState, transition, decisionRevisionTargets, type Stage, type State } from "./model";
+import { transition, decisionRevisionTargets, type Stage, type State } from "./model";
 import { parseState, readState, serializeState, STORAGE_KEY, type StoragePort } from "./storage";
 import { ANNA_RESTART_KEY, applyRequestedAnnaRestart } from "./anna-restart";
 import { annaDemoProject } from "./anna-demo";

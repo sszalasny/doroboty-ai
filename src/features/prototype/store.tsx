@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { initialState, transition, type Action, type State } from "./model";
 import { parseState, readState, saveState, STORAGE_KEY, type StoragePort } from "./storage";
-import { readStateWithAnnaDemo } from "./anna-demo";
 import { mergeSharedState, restoreTabPerson, TAB_PERSON_KEY } from "./shared-state";
 import { withScenarioWrite } from "./write-queue";
 function browserStorage(): StoragePort | null {
@@ -14,7 +13,7 @@ function browserStorage(): StoragePort | null {
 function useStore() {
   const [loaded] = useState(() => {
     const storage = browserStorage();
-    const loaded = import.meta.env.DEV ? readStateWithAnnaDemo(storage) : readState(storage);
+    const loaded = readState(storage);
     try {
       return {
         ...loaded,

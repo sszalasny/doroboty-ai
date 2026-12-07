@@ -1,5 +1,6 @@
+import { scenarioWithoutAnna as initialState } from "../../../tests/fixtures/scenario";
 import { describe, expect, it } from "vitest";
-import { initialState, transition, type State } from "./model";
+import { transition, type State } from "./model";
 import { parseState, serializeState } from "./storage";
 import { emptyProject, candidateProjectSchema, type CandidateProject } from "./candidate-project";
 import { projectContributionPoints } from "./contribution-map-data";

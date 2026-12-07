@@ -10,6 +10,12 @@ import { evidenceIds, hasDecisionSimulation, simulationSteps } from "./decision-
 import { currentRecruitmentHistory } from "./recruitment-history";
 import marketplace from "./data/marketplace.json" with { type: "json" };
 import people from "./data/people.json" with { type: "json" };
+import {
+  ANNA_APPLICATION_ID,
+  ANNA_APPLICATION_AT,
+  annaDemoAnswer,
+  annaDemoProject,
+} from "./anna-demo";
 import type { JobWithCompany } from "@/features/jobs/types";
 
 const id = z
@@ -207,6 +213,7 @@ const draftSchema = z.object({
 export const stateSchema = z
   .object({
     version: z.literal(1),
+    annaExampleVersion: z.literal(1).optional(),
     activePersonId: id.nullable(),
     companies: z.array(companySchema).min(1).max(200),
     jobs: z.array(jobSchema).min(1).max(1000),
@@ -388,8 +395,54 @@ export function initialState(): State {
     stage: "submitted",
     events: [{ stage: "submitted", at: "2026-11-02T09:00:00.000Z", note: "" }],
   });
-  return stateSchema.parse(state);
+  return includeAnnaExample(stateSchema.parse(state));
 }
+/** Ship the requested synthetic example once, preserving existing applications and drafts. */
+export function includeAnnaExample(state: State): State {
+  if (state.annaExampleVersion === 1) return state;
+  const marked: State = { ...state, annaExampleVersion: 1 };
+  const company = state.companies.find(
+    (item) => item.slug === "brightlabs" && item.id === "10000000-0000-4000-8000-000000000001",
+  );
+  const job = state.jobs.find(
+    (item) =>
+      item.slug === "ai-product-manager" &&
+      item.id === "20000000-0000-4000-8000-000000000001" &&
+      item.companyId === company?.id &&
+      item.publicationStatus === "published",
+  );
+  const anna = state.people.find(
+    (item) => item.id === "candidate-anna" && item.role === "candidate",
+  );
+  if (
+    !company ||
+    !job ||
+    !anna ||
+    state.applications.length >= 2000 ||
+    state.applications.some(
+      (item) =>
+        item.id === ANNA_APPLICATION_ID || (item.candidateId === anna.id && item.jobId === job.id),
+    ) ||
+    state.drafts.some((item) => item.candidateId === anna.id && item.jobId === job.id)
+  )
+    return marked;
+  const seeded = transition(
+    { ...marked, activePersonId: anna.id },
+    {
+      type: "submit",
+      jobId: job.id,
+      notes: "",
+      generated: "",
+      answer: annaDemoAnswer,
+      project: annaDemoProject,
+      consent: true,
+    },
+    ANNA_APPLICATION_AT,
+    ANNA_APPLICATION_ID,
+  );
+  return { ...seeded, activePersonId: state.activePersonId };
+}
+
 /** Add the requested demo employer to older scenarios without replacing existing records. */
 export function includePixelForge(state: State): State {
   const company = marketplace.companies.find((item) => item.slug === "pixel-forge")!;
