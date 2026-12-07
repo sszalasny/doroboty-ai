@@ -2,7 +2,7 @@ import { PageTitle } from "./shell";
 export function CasePage() {
   return (
     <>
-      <PageTitle>Materiały case study</PageTitle>
+      <PageTitle>Materiały analityczne</PageTitle>
       <section className="prototype-panel prototype-form">
         <h2>Etap początkowy</h2>
         <p>
@@ -10,8 +10,8 @@ export function CasePage() {
           co dzieje się po wysłaniu zgłoszenia.
         </p>
         <p>
-          Dane historyczne są osobnym materiałem dydaktycznym. Twoje działania w prototypie nie
-          zmieniają tych wyników.
+          Dane historyczne są osobnym zestawieniem. Twoje działania w portalu nie zmieniają tych
+          wyników.
         </p>
         <a
           className="text-[var(--gui-link)] underline"

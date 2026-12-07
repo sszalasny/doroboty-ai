@@ -289,8 +289,8 @@ test("submission waits for the write lock and is durable before leaving the form
 });
 
 for (const [name, filename] of [
-  ["Anna Kowalska", "anna-kowalska-cv-v1.pdf"],
-  ["Marek Nowak", "marek-nowak-cv-v1.pdf"],
+  ["Anna Kowalska", "anna-kowalska-cv-v2.pdf"],
+  ["Marek Nowak", "marek-nowak-cv-v2.pdf"],
 ]) {
   test(`${name} has the same local PDF in profile, application and employer detail`, async ({
     page,
@@ -411,7 +411,7 @@ test("published job → saved offer/draft → submitted application → employer
   await expect(answer).toHaveValue(draftAnswer);
   await page.getByRole("checkbox").check();
   await submitApplication(page);
-  await expect(page.getByText("Zapisano aplikację w prototypie.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Zapisano aplikację.", { exact: false })).toBeVisible();
   await page.reload();
   await page.getByRole("link", { name: "Product Designer do automatyzacji", exact: true }).click();
   const candidateUrl = page.url();
@@ -482,7 +482,7 @@ test("invalid import preserves state, valid import replaces state, reset asks fo
   await choose(page, "Anna Kowalska");
   await page.goto("/#/app/settings");
   const before = await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY);
-  await page.getByLabel("Importuj plik scenariusza").setInputFiles({
+  await page.getByLabel("Importuj plik danych").setInputFiles({
     name: "invalid.json",
     mimeType: "application/json",
     buffer: Buffer.from('{"version":99}'),
@@ -493,7 +493,7 @@ test("invalid import preserves state, valid import replaces state, reset asks fo
   const imported = initialState();
   imported.activePersonId = "candidate-anna";
   imported.people[0].name = "Zaimportowana Anna";
-  await page.getByLabel("Importuj plik scenariusza").setInputFiles({
+  await page.getByLabel("Importuj plik danych").setInputFiles({
     name: "scenario.json",
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(imported)),
@@ -502,11 +502,11 @@ test("invalid import preserves state, valid import replaces state, reset asks fo
   await expect(page.getByText("Zaimportowana Anna", { exact: true }).first()).toBeVisible();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Eksportuj dane" }).click();
-  expect((await download).suggestedFilename()).toBe("doroboty-scenariusz.json");
-  await page.getByRole("button", { name: "Resetuj scenariusz", exact: true }).click();
+  expect((await download).suggestedFilename()).toBe("doroboty-dane.json");
+  await page.getByRole("button", { name: "Resetuj dane", exact: true }).click();
   await page.getByRole("button", { name: "Anuluj", exact: true }).click();
   await expect(page.getByText("Zaimportowana Anna", { exact: true }).first()).toBeVisible();
-  await page.getByRole("button", { name: "Resetuj scenariusz", exact: true }).click();
+  await page.getByRole("button", { name: "Resetuj dane", exact: true }).click();
   await page.getByRole("button", { name: "Resetuj", exact: true }).click();
   await waitForSave(page);
   await expect(page.getByRole("dialog")).not.toBeVisible();
@@ -1166,7 +1166,7 @@ test("candidate record shares snapshot tabs while excluding employer notes and m
   await expect(page.getByRole("tab", { name: "CV", exact: true })).toBeFocused();
   await expect(page.locator("iframe[title='Podgląd CV (PDF)']")).toHaveAttribute(
     "src",
-    /^\.?\/cv\/marek-nowak-cv-v1\.pdf#view=FitH$/,
+    /^\.?\/cv\/marek-nowak-cv-v2\.pdf#view=FitH$/,
   );
   await expect(page.locator("main")).not.toContainText(record.events[1].note);
   await page.keyboard.press("Home");

@@ -40,7 +40,7 @@ export function SettingsPage() {
   }
   async function confirm() {
     if (pending === "reset") {
-      if (await reset()) setMessage("Przywrócono scenariusz początkowy.");
+      if (await reset()) setMessage("Przywrócono dane początkowe.");
     } else if (await importState(raw)) {
       setMessage("Dane zostały zaimportowane.");
     }
@@ -48,17 +48,17 @@ export function SettingsPage() {
   }
   return (
     <>
-      <PageTitle>Ustawienia prototypu</PageTitle>
+      <PageTitle>Ustawienia</PageTitle>
       <section className="prototype-panel prototype-form">
-        <h2>Dane scenariusza</h2>
+        <h2>Dane lokalne</h2>
         <p>
           Zmiany są zapisane tylko w tej przeglądarce. Wysłanie linku innej osobie nie przenosi
-          Twoich danych. Eksport pozwala przekazać scenariusz lub zachować kopię przed resetem.
+          Twoich danych. Eksport pozwala przekazać dane lub zachować kopię przed resetem.
         </p>
         <div className="flex flex-wrap gap-3">
           <Button
             variant="outline"
-            onClick={() => downloadText("doroboty-scenariusz.json", serializeState(state))}
+            onClick={() => downloadText("doroboty-dane.json", serializeState(state))}
           >
             Eksportuj dane
           </Button>
@@ -68,7 +68,7 @@ export function SettingsPage() {
               className="sr-only"
               type="file"
               accept="application/json,.json"
-              aria-label="Importuj plik scenariusza"
+              aria-label="Importuj plik danych"
               onChange={readFile}
             />
           </Button>
@@ -84,7 +84,7 @@ export function SettingsPage() {
           )}
         </div>
         <Button variant="destructive" onClick={() => setPending("reset")}>
-          Resetuj scenariusz
+          Resetuj dane
         </Button>
         {error && (
           <p className="error-message" role="alert">
@@ -94,10 +94,10 @@ export function SettingsPage() {
         {message && <p role="status">{message}</p>}
       </section>
       <section className="prototype-panel prototype-form mt-6">
-        <h2>Zgłoś problem podczas testu</h2>
+        <h2>Zgłoś problem</h2>
         <p>
-          Przekaż osobie prowadzącej test opis kroków, urządzenia i widocznego problemu. Nie
-          przesyłaj prawdziwych CV, treści formularzy ani eksportu scenariusza.
+          Przekaż zespołowi wsparcia opis kroków, urządzenia i widocznego problemu. Nie przesyłaj
+          CV, treści formularzy ani eksportu danych.
         </p>
         <p>
           Diagnostyka zawiera wyłącznie kategorie, kody i czas ostatnich 20 zdarzeń z tej karty.
@@ -107,19 +107,12 @@ export function SettingsPage() {
           Pobierz diagnostykę
         </Button>
       </section>
-      <section className="prototype-panel prototype-form mt-6">
-        <h2>O prototypie</h2>
-        <p>
-          Wybór osoby zastępuje logowanie. Propozycje AI, Match Score i podsumowania odtwarzają
-          przygotowany scenariusz; nie oceniają kompetencji. Używaj przykładowych danych i CV.
-        </p>
-      </section>
       <ConfirmDialog
         open={pending !== null}
         onOpenChange={(v) => {
           if (!v) setPending(null);
         }}
-        title={pending === "reset" ? "Zresetować scenariusz?" : "Zastąpić dane scenariusza?"}
+        title={pending === "reset" ? "Zresetować dane?" : "Zastąpić dane?"}
         description="Ta operacja zastąpi lokalne zmiany. Możesz najpierw wyeksportować dane."
         label={pending === "reset" ? "Resetuj" : "Importuj"}
         pending={saving}
@@ -131,15 +124,11 @@ export function SettingsPage() {
 export function PrivacyPage() {
   return (
     <section className="prototype-section max-w-4xl">
-      <h1>Prywatność prototypu</h1>
+      <h1>Prywatność</h1>
       <div className="mt-6 space-y-5">
         <p>
-          Ta wersja służy do ćwiczeń i testów interfejsu. Nie wpisuj prawdziwych danych osobowych
-          ani poufnych informacji.
-        </p>
-        <p>
           Profile, aplikacje i ustawienia pozostają w pamięci tej przeglądarki. Plik eksportu
-          zawiera cały lokalny scenariusz, w tym notatki.
+          zawiera wszystkie lokalne dane, w tym notatki.
         </p>
         <p>
           W wersji z włączonym PostHogiem zbieramy odsłony ekranów oraz zdarzenia kliknięć i obsługi
@@ -149,8 +138,8 @@ export function PrivacyPage() {
           się po jej ponownym załadowaniu.
         </p>
         <p>
-          Możesz usunąć zmiany przyciskiem „Resetuj scenariusz” w ustawieniach lub wyczyścić dane
-          witryny w przeglądarce. Hosting może prowadzić własne logi dostępu.
+          Możesz usunąć zmiany przyciskiem „Resetuj dane” w ustawieniach lub wyczyścić dane witryny
+          w przeglądarce. Hosting może prowadzić własne logi dostępu.
         </p>
       </div>
     </section>

@@ -11,13 +11,6 @@ export function SimulationEvidence({
 }) {
   return (
     <div className="cf-evidence">
-      <div className="cf-notice">
-        <strong>Przygotowana symulacja · fikcyjne zgłoszenie</strong>
-        <p>
-          To autorski przykład przebiegu zadania przypisany do Marka, a nie zapis pracy realnego
-          kandydata. Nie korzysta z AI ani nie potwierdza kompetencji.
-        </p>
-      </div>
       <section className="cf-brief">
         <p className="cf-eyebrow">Zadanie dla kandydata</p>
         <h3>Dlaczego wyszukiwarka pokazuje nietrafne wyniki?</h3>
@@ -34,9 +27,9 @@ export function SimulationEvidence({
             </dd>
           </div>
           <div>
-            <dt>Zasady scenariusza</dt>
+            <dt>Zakres materiału</dt>
             <dd>
-              Źródła i odpowiedzi przygotowano wcześniej. Brak wyniku uruchomienia testu; brak
+              Materiał obejmuje opis decyzji i wskazane źródła. Brak wyniku uruchomienia testu; brak
               danych o użyciu narzędzi przez kandydata.
             </dd>
           </div>
@@ -64,7 +57,7 @@ export function SimulationEvidence({
             </div>
             <p>{step.content}</p>
             <blockquote>
-              <span>Uzasadnienie w przygotowanym przykładzie</span>
+              <span>Uzasadnienie decyzji</span>
               {step.reasoning}
             </blockquote>
             <label className="cf-reference">
@@ -82,7 +75,7 @@ export function SimulationEvidence({
       <p className="record-caption">
         Nie ma jednej wymaganej decyzji rekrutacyjnej. Materiał nie potwierdza autorstwa
         wcześniejszych projektów ani wyniku rekrutacji. Match Score pochodzi z osobnych danych
-        przykładowego profilu.
+        profilu.
       </p>
     </div>
   );

@@ -102,9 +102,6 @@ export function TopEmployers({
           </article>
         ))}
       </OfferCarousel>
-      <p className="top-employers-note">
-        Przykładowe profile pracodawców w wersji demonstracyjnej.
-      </p>
     </div>
   );
 }

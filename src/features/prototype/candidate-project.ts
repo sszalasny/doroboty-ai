@@ -13,7 +13,7 @@ export const projectDraftSchema = z.object({
   after: field(120),
   change: field(120),
   measurementUnknown: z.boolean(),
-  measurement: field(),
+  measurement: field().default(""),
 });
 export type ProjectDraft = z.infer<typeof projectDraftSchema>;
 const required = (max = 2500) => z.string().trim().min(10, "Wpisz co najmniej 10 znaków.").max(max);
@@ -33,14 +33,7 @@ export const projectStepSchemas = [
       measurementUnknown: true,
       measurement: true,
     })
-    .extend({ effect: required() })
-    .refine(
-      (p) =>
-        p.measurementUnknown ||
-        !(p.before.trim() || p.after.trim() || p.change.trim()) ||
-        p.measurement.trim().length >= 10,
-      { path: ["measurement"], message: "Opisz podstawę pomiaru lub zaznacz brak pełnych danych." },
-    ),
+    .extend({ effect: required() }),
 ];
 export const candidateProjectSchema = projectDraftSchema.superRefine((project, ctx) => {
   for (const schema of projectStepSchemas) {

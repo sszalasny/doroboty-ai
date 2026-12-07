@@ -38,9 +38,7 @@ export function PersonPicker() {
   return (
     <section className="prototype-section max-w-4xl">
       <h1>Wybierz osobę</h1>
-      <p className="mt-4 mb-8 text-muted-foreground">
-        Wybierz profil, z którego chcesz korzystać w prototypie. Hasło nie jest potrzebne.
-      </p>
+      <p className="mt-4 mb-8 text-muted-foreground">Wybierz profil, z którego chcesz korzystać.</p>
       <div className="grid gap-5 sm:grid-cols-2">
         {people.map((person) => (
           <article key={person.id} className="prototype-panel">
@@ -254,8 +252,8 @@ function CandidateApplicationsList() {
       <PageTitle>{employer ? "Kandydaci" : "Moje aplikacje"}</PageTitle>
       {params.has("wyslano") && (
         <Notice>
-          <CheckCircle2 className="inline size-5" /> Zapisano aplikację w prototypie. Zgłoszenie
-          jest dostępne lokalnie w tej przeglądarce.
+          <CheckCircle2 className="inline size-5" /> Zapisano aplikację. Zgłoszenie jest dostępne
+          lokalnie w tej przeglądarce.
         </Notice>
       )}
       <Field label={employer ? "Szukaj kandydata lub oferty" : "Szukaj oferty"}>

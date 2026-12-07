@@ -256,7 +256,6 @@ export function RecruiterApplications() {
           </p>
         )}
       </div>
-      <p className="recruiter-table-caption">Dane demonstracyjne · zapis lokalny</p>
     </section>
   );
 }

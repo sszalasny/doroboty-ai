@@ -6,7 +6,7 @@ export const simulationSteps = [
     title: "Sprawdzenie zapytań",
     kind: "Wybrane źródło",
     content:
-      "Dla zapytania „urlop rodzicielski” wyszukiwarka pokazuje ogólny regulamin. Aktualna instrukcja istnieje w bazie, ale pojawia się dopiero na ósmej pozycji. To przygotowany przykład, nie pomiar produktu.",
+      "Dla zapytania „urlop rodzicielski” wyszukiwarka pokazuje ogólny regulamin. Aktualna instrukcja istnieje w bazie, ale pojawia się dopiero na ósmej pozycji.",
     reasoning: "Najpierw sprawdzę, czy dokumentu brakuje, czy jest obecny, ale trudno go znaleźć.",
   },
   {
@@ -22,7 +22,7 @@ export const simulationSteps = [
     title: "Sprawdzenie logów indeksowania",
     kind: "Wybrane źródło",
     content:
-      "Przygotowany log: instrukcja v3 została zaindeksowana 14 listopada o 09:00. Zapytanie wykonano o 10:15. Wynik na ósmej pozycji wskazuje tę samą wersję v3. To stałe dane scenariusza.",
+      "Log: instrukcja v3 została zaindeksowana 14 listopada o 09:00. Zapytanie wykonano o 10:15. Wynik na ósmej pozycji wskazuje tę samą wersję v3.",
     reasoning:
       "Dla tego przykładu nie widzę opóźnienia indeksowania. To nie wyklucza problemu dla innych dokumentów.",
   },

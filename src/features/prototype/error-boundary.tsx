@@ -23,7 +23,7 @@ export class PrototypeErrorBoundary extends Component<
         <h1>Nie udało się wyświetlić strony</h1>
         <p className="my-5">
           Zapisany scenariusz pozostaje w przeglądarce. Pobierz diagnostykę przed odświeżeniem
-          strony i przekaż ją osobie prowadzącej test. Niezapisane zmiany mogą wymagać ponownego
+          strony i przekaż ją zespołowi wsparcia. Niezapisane zmiany mogą wymagać ponownego
           wpisania.
         </p>
         {this.state.code && <p className="my-5">Kod zdarzenia: {this.state.code}</p>}

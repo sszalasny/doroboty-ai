@@ -86,7 +86,7 @@ export function Shell() {
     person?.role === "employer"
       ? employerNav
       : person?.role === "operator"
-        ? [["/app/case", "Materiały case study", FileText] as const]
+        ? [["/app/case", "Materiały analityczne", FileText] as const]
         : candidateNav;
   const content = (
     <>
@@ -193,7 +193,7 @@ export function Shell() {
                   ? "Strefa kandydata"
                   : person.role === "employer"
                     ? "Strefa pracodawcy"
-                    : "Case study"}
+                    : "Analityka"}
               </span>
               <Link to="/auth/sign-in">{person.name}</Link>
             </div>
@@ -299,7 +299,7 @@ export function Shell() {
                 <Link to="/metodologia">Metodologia</Link>
                 <Link to="/polityka-prywatnosci">Prywatność</Link>
                 <Link className="inline-flex items-center gap-1" to="/auth/sign-in">
-                  Strefa case <ArrowUpRight className="size-4" />
+                  Strefa użytkownika <ArrowUpRight className="size-4" />
                 </Link>
               </nav>
             </div>

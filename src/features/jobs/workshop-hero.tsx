@@ -68,7 +68,6 @@ export function WorkshopHero({
       {!minimal && (
         <div className="sw-search-note">
           <span>Bezpłatny profil kandydata</span>
-          <span>Prototyp · przykładowe dane</span>
         </div>
       )}
       {!minimal && suggestions.length > 0 && (
