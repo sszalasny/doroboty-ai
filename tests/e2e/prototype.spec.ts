@@ -1330,13 +1330,15 @@ for (const width of [1280, 390])
       await seedScenario(page, scenario);
       await page.goto("/#/app/kandydaci/application-example");
       await page.reload();
-      const feedback = page.getByRole("textbox", { name: "Feedback po rozmowie", exact: true });
+      const feedback = page.getByRole("textbox", {
+        name: /^(Notatka wewnętrzna|Feedback po rozmowie)$/,
+      });
       const text = "Prywatna obserwacja po rozmowie: opisany zakres wymaga doprecyzowania.";
       await expect(
         page.getByRole("heading", { name: "Proces rekrutacji", exact: true }),
       ).toBeVisible();
       await feedback.fill(text);
-      await page.getByRole("button", { name: "Zapisz feedback", exact: true }).click();
+      await page.getByRole("button", { name: /^(Zapisz notatkę|Zapisz feedback)$/ }).click();
       await expect(page.locator(".record-stage")).toContainText("Etap 1/6");
       await page.reload();
       await expect(feedback).toHaveValue(text);
@@ -1356,9 +1358,9 @@ for (const width of [1280, 390])
       await expect(page.locator(".recruiter-history")).toContainText(text);
       await sourceMode(page);
       await expect(feedback).toHaveAttribute("readonly", "");
-      await expect(page.getByRole("button", { name: "Zapisz feedback", exact: true })).toHaveCount(
-        0,
-      );
+      await expect(
+        page.getByRole("button", { name: /^(Zapisz notatkę|Zapisz feedback)$/ }),
+      ).toHaveCount(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
       );
@@ -1381,7 +1383,9 @@ test("general recruiter process advances through conversation to explicit hiring
     "Pierwsza rozmowa odbyta",
     "Kolejny etap",
   ]) {
-    await page.getByRole("textbox", { name: "Feedback po rozmowie", exact: true }).fill(text);
+    await page
+      .getByRole("textbox", { name: /^(Notatka wewnętrzna|Feedback po rozmowie)$/ })
+      .fill(text);
     await page.getByRole("combobox", { name: "Kolejny etap", exact: true }).selectOption({ label });
     await page.getByRole("button", { name: "Zapisz etap", exact: true }).click();
     await expect(page.locator(".record-stage")).toContainText(label);
@@ -1499,7 +1503,7 @@ for (const width of [1280, 390])
       await recruiter.getByRole("button", { name: "Wyślij feedback", exact: true }).click();
       await expect(page.locator(".candidate-notifications")).toContainText("Nowy feedback");
       await recruiter
-        .getByRole("textbox", { name: "Feedback po rozmowie", exact: true })
+        .getByRole("textbox", { name: /^(Notatka wewnętrzna|Feedback po rozmowie)$/ })
         .fill("Prywatna uwaga wewnętrzna, której nie wysyłamy.");
       const rejection = "Wybraliśmy osoby z doświadczeniem bliższym obecnemu zakresowi roli.";
       await recruiter

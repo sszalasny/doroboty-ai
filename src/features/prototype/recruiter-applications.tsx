@@ -23,8 +23,8 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CvAttachment } from "./cv-attachment";
 import { usePrototype } from "./store";
-import { currentPerson, stageLabels, type Application } from "./model";
-import { applicationStageLabel } from "./application-stage";
+import { currentPerson, type Application } from "./model";
+import { ApplicationOutcome, RecruiterStageBadge, applicationOutcome } from "./application-outcome";
 import { ApplicationProgress } from "./application-progress";
 
 function ProjectPresence({ application }: { application: Application }) {
@@ -54,12 +54,10 @@ function ApplicationPreview({ application }: { application: Application }) {
           <DialogTitle>{application.candidateName}</DialogTitle>
           <DialogDescription>{application.jobTitle}</DialogDescription>
           <div className="recruiter-drawer-meta">
-            <span className="recruiter-stage-badge">
-              {applicationStageLabel(application.stage, application.events)} ·{" "}
-              {stageLabels[application.stage]}
-            </span>
+            <RecruiterStageBadge stage={application.stage} history={application.events} />
             <ProjectPresence application={application} />
           </div>
+          <ApplicationOutcome stage={application.stage} />
         </div>
         <div className="recruiter-drawer-body">
           <ApplicationProgress stage={application.stage} history={application.events} />
@@ -226,16 +224,13 @@ export function RecruiterApplications() {
           </thead>
           <tbody>
             {applications.map((application) => (
-              <tr key={application.id}>
+              <tr key={application.id} data-outcome={applicationOutcome(application.stage)}>
                 <th scope="row">
                   <Link to={"/app/kandydaci/" + application.id}>{application.candidateName}</Link>
                 </th>
                 <td>{application.jobTitle}</td>
                 <td>
-                  <span className="recruiter-stage-badge">
-                    {applicationStageLabel(application.stage, application.events)} ·{" "}
-                    {stageLabels[application.stage]}
-                  </span>
+                  <RecruiterStageBadge stage={application.stage} history={application.events} />
                 </td>
                 <td>
                   <ProjectPresence application={application} />

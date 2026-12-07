@@ -7,3 +7,11 @@ export function currentRecruitmentHistory<T extends { stage: Stage }>(history: T
   });
   return history.slice(start);
 }
+
+export function recruiterNoteLabel(history: { stage: Stage }[]) {
+  return currentRecruitmentHistory(history).some(
+    (event) => event.stage === "first_conversation_held",
+  )
+    ? "Feedback po rozmowie"
+    : "Notatka wewnętrzna";
+}

@@ -7,6 +7,7 @@ import { CandidateFeedbackComposer } from "./candidate-feedback-composer";
 
 export function RecruiterProcessPanel({
   stage,
+  noteLabel,
   feedback,
   savedFeedback,
   onFeedback,
@@ -20,6 +21,7 @@ export function RecruiterProcessPanel({
   saving,
 }: {
   stage: Stage;
+  noteLabel: "Notatka wewnętrzna" | "Feedback po rozmowie";
   feedback: string;
   savedFeedback: string;
   onFeedback: (value: string) => void;
@@ -35,6 +37,7 @@ export function RecruiterProcessPanel({
   const available = nextStages[stage];
   const following: Stage[] = available.filter((item) => item !== "hired" && item !== "rejected");
   const editable = available.length > 0;
+  const beforeConversation = noteLabel === "Notatka wewnętrzna";
   const [action, setAction] = useState("advance");
   const closing = action === "close" || !following.length;
   const [outcome, setOutcome] = useState<Stage>("rejected");
@@ -57,7 +60,7 @@ export function RecruiterProcessPanel({
       </p>
       <label htmlFor="interview-feedback">
         <MessageSquare aria-hidden="true" />
-        Feedback po rozmowie
+        {noteLabel}
       </label>
       <Textarea
         id="interview-feedback"
@@ -66,7 +69,11 @@ export function RecruiterProcessPanel({
         maxLength={2500}
         rows={6}
         aria-describedby="feedback-privacy"
-        placeholder="Zapisz wnioski z rozmowy, mocne strony, wątpliwości i uzasadnienie dalszej decyzji."
+        placeholder={
+          beforeConversation
+            ? "Zapisz obserwacje dotyczące aplikacji, pytania i kwestie do sprawdzenia."
+            : "Zapisz wnioski z rozmowy, mocne strony, wątpliwości i uzasadnienie dalszej decyzji."
+        }
         onChange={(event) => onFeedback(event.target.value)}
       />
       <p id="feedback-privacy" className="record-caption">
@@ -86,10 +93,14 @@ export function RecruiterProcessPanel({
             onClick={onSaveFeedback}
           >
             <Save aria-hidden="true" />
-            Zapisz feedback
+            {beforeConversation ? "Zapisz notatkę" : "Zapisz feedback"}
           </Button>
           {feedback !== savedFeedback && (
-            <p className="record-caption">Feedback ma niezapisane zmiany.</p>
+            <p className="record-caption">
+              {beforeConversation
+                ? "Notatka ma niezapisane zmiany."
+                : "Feedback ma niezapisane zmiany."}
+            </p>
           )}
           <label htmlFor="process-action">
             Działanie
@@ -155,13 +166,15 @@ export function RecruiterProcessPanel({
         </>
       ) : (
         <p className="recruiter-process-closed">
-          <Check aria-hidden="true" />
+          {stage === "hired" ? <Check aria-hidden="true" /> : <X aria-hidden="true" />}
           {stage === "hired"
             ? "Zakończono: przyjęcie do pracy."
             : stage === "rejected"
               ? "Zakończono: odrzucenie."
               : "Kandydat wycofał aplikację."}{" "}
-          Zapisany feedback pozostaje do odczytu.
+          {beforeConversation
+            ? "Zapisana notatka pozostaje do odczytu."
+            : "Zapisany feedback pozostaje do odczytu."}
         </p>
       )}
       {!!revisionTargets.length && (
