@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from "react";
+import posthog from "posthog-js";
 import { Button } from "@/components/ui/button";
 import { downloadDiagnostics, recordDiagnostic } from "./diagnostics";
 
@@ -12,7 +13,12 @@ export class PrototypeErrorBoundary extends Component<
     return { failed: true };
   }
 
-  componentDidCatch() {
+  componentDidCatch(error: Error) {
+    try {
+      posthog.captureException(error);
+    } catch {
+      // Error reporting must not interrupt the recovery UI.
+    }
     this.setState({ code: recordDiagnostic("render") });
   }
 

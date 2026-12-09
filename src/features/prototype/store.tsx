@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { initialState, transition, type Action, type State } from "./model";
+import { usePostHog } from "@posthog/react";
+import { currentPerson, initialState, transition, type Action, type State } from "./model";
 import { parseState, readState, saveState, STORAGE_KEY, type StoragePort } from "./storage";
 import { mergeSharedState, restoreTabPerson, TAB_PERSON_KEY } from "./shared-state";
 import { withScenarioWrite } from "./write-queue";
@@ -177,9 +178,44 @@ function useStore() {
 type Store = ReturnType<typeof useStore>;
 const Context = createContext<Store | null>(null);
 
+function PostHogIdentity({ state }: { state: State }) {
+  const posthog = usePostHog();
+  const person = currentPerson(state);
+  const previousPersonId = useRef<string | null | undefined>(undefined);
+  const previousPersonProperties = useRef<string | undefined>(undefined);
+
+  useEffect(() => {
+    const currentPersonId = person?.id ?? null;
+    const currentPersonProperties = person ? JSON.stringify([person.name, person.role]) : undefined;
+    const previous = previousPersonId.current;
+    if (
+      previous === currentPersonId &&
+      previousPersonProperties.current === currentPersonProperties
+    )
+      return;
+
+    try {
+      if (previous && previous !== currentPersonId) posthog?.reset();
+      if (person) posthog?.identify(person.id, { name: person.name, role: person.role });
+    } catch {
+      // Analytics must not interrupt restoring or changing the prototype persona.
+    }
+
+    previousPersonId.current = currentPersonId;
+    previousPersonProperties.current = currentPersonProperties;
+  }, [person, posthog]);
+
+  return null;
+}
+
 export function PrototypeProvider({ children }: { children: ReactNode }) {
   const store = useStore();
-  return <Context.Provider value={store}>{children}</Context.Provider>;
+  return (
+    <Context.Provider value={store}>
+      <PostHogIdentity state={store.state} />
+      {children}
+    </Context.Provider>
+  );
 }
 export function usePrototype() {
   const store = useContext(Context);

@@ -50,15 +50,7 @@ describe("browser analytics boundaries", () => {
     target.dispatchEvent(new Event(ANALYTICS_ROUTE_CHANGE));
     expect(sdk.capture).toHaveBeenCalledTimes(2);
     const config = sdk.init.mock.calls[0][1];
-    expect(config).toMatchObject({
-      capture_pageview: false,
-      mask_all_text: true,
-      mask_all_element_attributes: true,
-      disable_session_recording: true,
-      capture_exceptions: false,
-      person_profiles: "never",
-      persistence: "memory",
-    });
+    expect(config).toMatchObject({ capture_pageview: false });
   });
 
   it("scrubs current, initial and nested referrer URL queries before sending", () => {

@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { usePostHog } from "@posthog/react";
 import { Bell, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { candidateUpdatesFor, currentPerson, stageLabels, type Application } from "./model";
@@ -51,6 +52,7 @@ export function CandidateNotifications() {
 
 export function CandidateApplicationUpdates({ application }: { application: Application }) {
   const { run } = usePrototype();
+  const posthog = usePostHog();
   const updates = candidateUpdatesFor(application);
   if (!updates.length) return null;
   return (
@@ -65,7 +67,11 @@ export function CandidateApplicationUpdates({ application }: { application: Appl
       {updates.some((update) => !update.readAt) && (
         <Button
           variant="outline"
-          onClick={() => run({ type: "read_candidate_updates", applicationId: application.id })}
+          onClick={async () => {
+            if (await run({ type: "read_candidate_updates", applicationId: application.id })) {
+              posthog?.capture("candidate_updates_marked_read");
+            }
+          }}
         >
           Oznacz aktualizacje jako przeczytane
         </Button>
